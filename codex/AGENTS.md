@@ -6,6 +6,8 @@ Project instruction hierarchies live under `$HOME/Projects/dotfiles/codex/projec
 
 Treat requests that ask only about feasibility, capability, or approach as read-only. Do not change files or external state unless the user also explicitly asks to implement or perform the action.
 
+For local web application tests, default to Chrome for Testing through the configured Chrome DevTools MCP. For Playwright or Puppeteer scripts, reuse the executable configured by `--executablePath` under `mcp_servers.chrome-devtools` in `$HOME/.codex/config.toml`. Use another browser or the built-in Chrome controls only when the test requires it or the user requests it. Close test browsers gracefully and remove temporary test profiles when finished.
+
 Never send a reply to an email through Gmail unless the user has explicitly authorized sending that reply. Requests to "action," "handle," or "take care of" an email authorize inspection and task execution, but not sending a reply; prepare a draft and ask for approval instead.
 
 For public-facing writing, preserve the project’s voice, verified facts and intended meaning, and make a brief final clarity pass. Keep ordinary assistant responses and internal notes outside marketing-copy workflows unless explicitly requested.
