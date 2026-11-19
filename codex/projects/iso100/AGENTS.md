@@ -93,6 +93,10 @@
 - When local DNS disagrees with expected delegation, compare `dig +trace NS iso100.app` with at least one public resolver such as `1.1.1.1`, `8.8.8.8`, or `9.9.9.9` before concluding propagation is incomplete.
 - If the in-app browser is unreliable for previewing the live site, use a direct browser/screenshot fallback rather than guessing from deployed files.
 
+## Local Deployment Cleanup
+
+- After every completed deployment, including one-off pinned release scripts, run `npm run backend:cleanup -- --apply` from the canonical checkout. See `docs/deployment-cleanup.md`. It preserves release records, source archives and rollback backups, skips active/recent work, and records how to restore disposable extracted copies. Do not bypass its age/activity guards or prune retained archives. Before reusing a cleaned release workspace, run the documented `--restore` command and reinstall any removed dependencies.
+
 ## Git And Local Edits
 
 - Always work on `master` for ISO100. Do not create feature branches unless the user explicitly asks.
