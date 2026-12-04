@@ -39,6 +39,13 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 - Avoid generic globals, hosts, CDN markers, marketing links, and rules that match dynamic user/bootstrap text.
 - For a browser-undetectable backend technology, prefer a safe `implies` relationship from an existing detectable technology over a weak standalone rule.
 
+## Catalog applicability reviews
+
+- When adding a technology, assess both CPE and version applicability and record source-backed decisions under `extension/reviews/`. Follow `extension/reviews/README.md` and `extension/docs/cpe-audit.md` for the record format and queue commands.
+- When changing relevant identity, metadata or detection rules, reassess the existing record and update its definition hash only after checking the affected conclusions. Preserve original evidence dates for reused research.
+- Use the existing CPE dictionary audit for mapping proposals. Review-only work assesses existing version support without adding detection behavior.
+- During manual quarterly dictionary reconciliation, revisit changed mappings and unresolved cases whose recorded conditions are met. This does not authorize creating a schedule.
+
 ## Delivery
 
 - Name the positive and control sites used.
