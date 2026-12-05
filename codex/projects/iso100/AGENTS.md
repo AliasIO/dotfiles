@@ -95,7 +95,7 @@
 
 ## Local Deployment Cleanup
 
-- After every completed deployment, including one-off pinned release scripts, run `npm run backend:cleanup -- --apply` from the canonical checkout. See `docs/deployment-cleanup.md`. It preserves release records, source archives and rollback backups, skips active/recent work, and records how to restore disposable extracted copies. Do not bypass its age/activity guards or prune retained archives. Before reusing a cleaned release workspace, run the documented `--restore` command and reinstall any removed dependencies.
+- After completed deployments, including one-off pinned releases, ensure the canonical `npm run backend:cleanup -- --apply` sweep ran. See `docs/deployment-cleanup.md`. The approved local policy expires superseded deployment payloads after 30 days, preserves live and recent rollback versions per target and release records, and warns at 50 GiB. Use the workflow’s activity, verification and retention checks. Keep the private recovery store with its workspace records. Before manually reusing a cleaned workspace, run the documented `--restore` command and reinstall any removed dependencies. Expired deployments cannot be restored.
 
 ## Git And Local Edits
 
