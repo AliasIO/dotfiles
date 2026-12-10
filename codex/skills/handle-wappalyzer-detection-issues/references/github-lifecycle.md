@@ -19,6 +19,8 @@ Use the same concise subject for the commit and PR title:
 - `add <technology name>` for a new definition
 - `update <technology name>` for detection, icon, or metadata changes
 
+Keep the individual review file required by `add-wappalyzer-technology` with its definition change. When updating an older PR, transfer only its affected records using the current review writer. If both sides reviewed the same technology, reconcile sources, dates, dictionary evidence and open questions against the final definition before updating its hash. Leave unrelated reviews intact.
+
 Validate with `yarn validate` in `$HOME/Projects/wappalyzer/extension` before committing.
 
 The PR body must include:

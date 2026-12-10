@@ -42,6 +42,7 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 ## Catalog applicability reviews
 
 - When adding a technology, assess both CPE and version applicability and record source-backed decisions under `extension/reviews/`. Follow `extension/reviews/README.md` and `extension/docs/cpe-audit.md` for the record format and queue commands.
+- Store one complete object per technology. From the extension root use `node bin/catalog-reviews.js --path NAME` to locate it and `node bin/catalog-reviews.js --write FILE` to save it. Batch writers should use the exported `readReviews` and `writeReview` helpers. Stage only affected review paths. Keep generated queues and summaries outside Git.
 - When changing relevant identity, metadata or detection rules, reassess the existing record and update its definition hash only after checking the affected conclusions. Preserve original evidence dates for reused research.
 - Use the existing CPE dictionary audit for mapping proposals. Review-only work assesses existing version support without adding detection behavior.
 - During manual quarterly dictionary reconciliation, revisit changed mappings and unresolved cases whose recorded conditions are met. This does not authorize creating a schedule.
