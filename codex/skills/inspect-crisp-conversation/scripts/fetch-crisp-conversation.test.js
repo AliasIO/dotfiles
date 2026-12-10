@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { extractSessions, selectSession } = require('./fetch-crisp-conversation')
+const { extractSessions, selectSession, listConversations, parseArgs } = require('./fetch-crisp-conversation')
 const { unsnappy, tableRecords } = require('./leveldb-table')
 
 function block(key, value) {
@@ -64,4 +64,22 @@ test('falls back only on invalid_session, without fetching conversations first',
   await assert.rejects(selectSession(sessions, 'test', async () => {
     throw Object.assign(new Error('expired'), { status: 401, reason: 'invalid_session' })
   }), /No valid saved/)
+})
+
+test('lists recent conversations in read-only mode with optional resolved filter', async () => {
+  const { options } = parseArgs(['--list', '--pages', '2', '--resolved', '--json'])
+  assert.equal(options.list, true)
+  assert.equal(options.pages, 2)
+  assert.equal(options.resolved, true)
+  const urls = []
+  const items = await listConversations('site-1', {}, options, async (url) => {
+    urls.push(url)
+    if (url.endsWith('/1?filter_resolved=1')) return { data: [{ session_id: 'session_1', state: 'resolved' }] }
+    return { data: [] }
+  })
+  assert.deepEqual(urls, [
+    'https://api.crisp.chat/v1/website/site-1/conversations/1?filter_resolved=1',
+    'https://api.crisp.chat/v1/website/site-1/conversations/2?filter_resolved=1',
+  ])
+  assert.equal(items.length, 1)
 })

@@ -19,6 +19,12 @@ Keep Crisp read-only for the entire task. Use the bundled fetch script; never re
 
    - The helper defaults to the last 50 messages and redacts structured email/phone fields. Choose a smaller `--limit <n>` when enough; use `--limit all` or `--include-contact` only when the request genuinely requires it.
    - Use `<website_id> <session_id>` only when the user supplies both values.
+   - To list recent conversations (read-only) before fetching individual threads, run:
+
+     ```bash
+     node "$HOME/Projects/dotfiles/codex/skills/inspect-crisp-conversation/scripts/fetch-crisp-conversation.js" \
+       --list --pages 2 --resolved
+     ```
 2. Identify the customer problem, current status, operator work already performed, and only the identifiers necessary for the requested investigation.
 3. Investigate outside Crisp only within the user's requested scope.
    - For analysis-only requests, stop after read-only inspection and findings.

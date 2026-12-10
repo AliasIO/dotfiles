@@ -25,6 +25,7 @@ function usage() {
       'Usage:',
       "  node scripts/fetch-crisp-conversation.js '<crisp-url>' [--json] [--limit N|all] [--include-contact] [--dry-run]",
       '  node scripts/fetch-crisp-conversation.js <website_id> <session_id> [--json] [--limit N|all] [--include-contact] [--dry-run]',
+      '  node scripts/fetch-crisp-conversation.js --list [--website <website_id>] [--pages N] [--resolved] [--json] [--include-contact]',
     ].join('\n')
   )
   process.exit(1)
@@ -36,6 +37,10 @@ function parseArgs(argv) {
     includeContact: false,
     json: false,
     limit: 50,
+    list: false,
+    pages: 1,
+    resolved: false,
+    websiteId: '',
   }
   const positional = []
 
@@ -54,6 +59,35 @@ function parseArgs(argv) {
 
     if (arg === '--include-contact') {
       options.includeContact = true
+      continue
+    }
+
+    if (arg === '--list') {
+      options.list = true
+      continue
+    }
+
+    if (arg === '--resolved') {
+      options.resolved = true
+      continue
+    }
+
+    if (arg === '--website') {
+      const value = argv[index + 1]
+      if (!value) fail('Missing value for --website')
+      options.websiteId = value
+      index += 1
+      continue
+    }
+
+    if (arg === '--pages') {
+      const value = argv[index + 1]
+      const pages = Number.parseInt(value, 10)
+      if (!Number.isInteger(pages) || pages < 1 || pages > 10) {
+        fail('--pages must be an integer between 1 and 10')
+      }
+      options.pages = pages
+      index += 1
       continue
     }
 
@@ -88,7 +122,7 @@ function parseArgs(argv) {
     positional.push(arg)
   }
 
-  if (positional.length !== 1 && positional.length !== 2) {
+  if (options.list ? positional.length > 0 : positional.length !== 1 && positional.length !== 2) {
     usage()
   }
 
@@ -357,10 +391,19 @@ async function selectSession(sessions, websiteId, request = fetchJson) {
       'X-Crisp-Tier': 'user',
     }
     try {
-      const websitePayload = await request(
-        `https://api.crisp.chat/v1/website/${websiteId}`, headers
+      if (websiteId) {
+        const websitePayload = await request(
+          `https://api.crisp.chat/v1/website/${websiteId}`, headers
+        )
+        return { headers, websiteId, websitePayload }
+      }
+      const websitesPayload = await request(
+        'https://api.crisp.chat/v1/user/account/websites', headers
       )
-      return { headers, websitePayload }
+      const list = (websitesPayload && websitesPayload.data) || []
+      if (!list.length) throw new Error('No Crisp websites found for the saved desktop session')
+      const chosen = list[0]
+      return { headers, websiteId: chosen.id || chosen.website_id, websitePayload: { data: chosen } }
     } catch (error) {
       // Permission errors, rate limits and network failures must not trigger retries.
       if (error.status !== 401 || error.reason !== 'invalid_session') throw error
@@ -369,8 +412,59 @@ async function selectSession(sessions, websiteId, request = fetchJson) {
   throw new Error('No valid saved Crisp desktop session found; the app may still be signed in')
 }
 
+async function listConversations(websiteId, headers, options, request = fetchJson) {
+  const conversations = []
+  const query = options.resolved ? '?filter_resolved=1' : ''
+  for (let page = 1; page <= options.pages; page += 1) {
+    const payload = await request(
+      `https://api.crisp.chat/v1/website/${websiteId}/conversations/${page}${query}`,
+      headers
+    )
+    const items = (payload && payload.data) || []
+    if (!items.length) break
+    conversations.push(...items)
+  }
+  return conversations
+}
+
+function formatConversationList(website, websiteId, conversations, options) {
+  const lines = [
+    `Website: ${(website && website.name) || 'unknown'} (${(website && website.domain) || 'unknown'})`,
+    `Website ID: ${websiteId}`,
+    `Conversations: ${conversations.length}`,
+    '',
+  ]
+  for (const item of conversations) {
+    const updated = formatTimestamp(item.updated_at || item.created_at)
+    const state = formatValue(item.state)
+    const preview = compactText(item.last_message || '', 180)
+    const nick = options.includeContact && item.meta && item.meta.email
+      ? `${compactText(item.meta.nickname || 'unknown')} <${item.meta.email}>`
+      : compactText((item.meta && item.meta.nickname) || 'unknown')
+    lines.push(`[${updated}] ${item.session_id} (${state}) ${nick}: ${preview}`)
+  }
+  return lines.join('\n')
+}
+
 async function main() {
   const { options, positional } = parseArgs(process.argv.slice(2))
+
+  if (options.list) {
+    const { headers, websiteId, websitePayload } = await selectSession(
+      extractSessions(LEVELDB_DIR), options.websiteId
+    )
+    let conversations = await listConversations(websiteId, headers, options)
+    if (!options.includeContact) {
+      conversations = redactContactFields(conversations)
+    }
+    if (options.json) {
+      console.log(JSON.stringify({ website: websitePayload && websitePayload.data, websiteId, conversations }, null, 2))
+      return
+    }
+    console.log(formatConversationList(websitePayload && websitePayload.data, websiteId, conversations, options))
+    return
+  }
+
   const target = parseTarget(positional)
 
   if (options.dryRun) {
@@ -427,4 +521,4 @@ if (require.main === module) {
   })
 }
 
-module.exports = { extractSessions, selectSession, fetchJson }
+module.exports = { extractSessions, selectSession, listConversations, parseArgs, fetchJson }
