@@ -45,6 +45,9 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 - Store one complete object per technology. From the extension root use `node bin/catalog-reviews.js --path NAME` to locate it and `node bin/catalog-reviews.js --write FILE` to save it. Batch writers should use the exported `readReviews` and `writeReview` helpers. Stage only affected review paths. Keep generated queues and summaries outside Git.
 - When changing relevant identity, metadata or detection rules, reassess the existing record and update its definition hash only after checking the affected conclusions. Preserve original evidence dates for reused research.
 - Use the existing CPE dictionary audit for mapping proposals. Review-only work assesses existing version support without adding detection behavior.
+- For every new or modified technology, check publisher release semantics and record the outcome under `version.research` as described in the register README. Reopen research when definitions or publisher signals change, a capture proves unreliable or an engine limitation is resolved. Record missing evidence and revisit conditions.
+- For version changes, compare identical public observations before and after through the indexed resolver and applicable browser and CLI paths. Require two independent positives per method, an unrelated control, multiple releases where available and compact regression tests for missing, misleading and conflicting values. Preserve product identification. Mark limited distribution support explicitly and leave unknown installed releases unlabelled.
+- Run the review tests and `yarn validate`. Refresh external version reports with `bin/version-reviews.js` for cohort work. Keep raw observations outside Git.
 - During manual quarterly dictionary reconciliation, revisit changed mappings and unresolved cases whose recorded conditions are met. This does not authorize creating a schedule.
 
 ## Delivery
