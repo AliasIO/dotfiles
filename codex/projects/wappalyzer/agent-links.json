@@ -44,6 +44,34 @@
       "source": "scopes/v4/frontend/AGENTS.md",
       "repository": "v4/frontend",
       "exclude": "/AGENTS.md"
+    },
+    {
+      "destination": "v4/AGENTS.md",
+      "source": "scopes/v4/AGENTS.md"
+    },
+    {
+      "destination": "v5/AGENTS.md",
+      "source": "scopes/v5/AGENTS.md",
+      "repository": "v5",
+      "exclude": "/AGENTS.md"
+    },
+    {
+      "destination": "v5/apps/AGENTS.md",
+      "source": "scopes/v5/apps/AGENTS.md",
+      "repository": "v5",
+      "exclude": "/apps/AGENTS.md"
+    },
+    {
+      "destination": "v5/packages/ui/AGENTS.md",
+      "source": "scopes/v5/packages/ui/AGENTS.md",
+      "repository": "v5",
+      "exclude": "/packages/ui/AGENTS.md"
+    },
+    {
+      "destination": "v5/infrastructure/AGENTS.md",
+      "source": "scopes/v5/infrastructure/AGENTS.md",
+      "repository": "v5",
+      "exclude": "/infrastructure/AGENTS.md"
     }
   ]
 }

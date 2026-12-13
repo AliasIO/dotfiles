@@ -1,6 +1,6 @@
 ---
 name: wappalyzer-frontend
-description: Implement, validate, and commit Wappalyzer website changes in `v4/frontend` using the repository’s Nuxt 2 and Vuetify 2 conventions. Use for pages, layouts, components, forms, navigation, tables, responsive behavior, SSR/hydration, accessibility, or styling. Implementation follows the global task-scoped commit rule; because a `master` push triggers production, pushing, dispatching GitHub Actions, and deployment require explicit Operate authority. A request to review or verify is read-only unless edits are explicit.
+description: Only for the legacy Wappalyzer v4 frontend. Implement, validate, and commit website changes in `v4/frontend` using the repository’s Nuxt 2 and Vuetify 2 conventions. Use wappalyzer-v5-frontend for current product work. Use this legacy skill for v4 pages, layouts, components, forms, navigation, tables, responsive behavior, SSR/hydration, accessibility, or styling. Implementation follows the global task-scoped commit rule; because a `master` push triggers production, pushing, dispatching GitHub Actions, and deployment require explicit Operate authority. A request to review or verify is read-only unless edits are explicit.
 ---
 
 # Wappalyzer Frontend

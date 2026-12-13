@@ -1,6 +1,6 @@
 ---
 name: handle-wappalyzer-detection-issues
-description: "Inspect, implement, publish, or batch-process GitHub issues about missing, broken, false-positive, or metadata-only Wappalyzer extension detections. Use for a specific issue URL or number, or when explicitly asked to action the detection backlog. Select the least-authorized mode: inspect only reads and classifies; implement makes, validates, commits, and directly pushes an extension change under the global delivery rule without mutating the issue; publish-one uses an explicitly requested PR workflow, then labels, comments on, and closes one in-scope issue; backlog repeats publish-one oldest-first only when the user explicitly requests a batch. Delegate technology-definition research to add-wappalyzer-technology."
+description: "Inspect, implement, publish, or batch-process GitHub issues about missing, broken, false-positive, or metadata-only Wappalyzer extension detections. Use for a specific issue URL or number, or when explicitly asked to action the detection backlog. Select the least-authorized mode: inspect only reads and classifies; implement makes, validates, commits, and directly pushes an extension change under the global delivery rule without mutating the issue; pr-only opens the requested PR without mutating the issue; publish-one actions an issue, then labels, comments on, and closes one in-scope issue; backlog repeats publish-one oldest-first only when the user explicitly requests a batch. Delegate technology-definition research to add-wappalyzer-technology."
 ---
 
 # Handle Wappalyzer Detection Issues
@@ -15,7 +15,8 @@ Choose the least-authorized mode supported by the user's request:
 | --- | --- | --- |
 | `inspect` | Review, summarize, classify, or choose an issue | Read GitHub and local files only |
 | `implement` | Fix or implement a specific issue | Edit and validate files in `extension/`, then commit and push task-owned changes directly upstream under the global delivery rule; do not open a PR or mutate the issue |
-| `publish-one` | Explicitly action or publish a specific issue, or explicitly open its PR | Implement; create one branch and commit; push; open one PR; label, comment on, and close that issue |
+| `pr-only` | Explicitly open a PR for an issue | Implement on an isolated branch, validate, push the branch and open the PR. No issue mutations. |
+| `publish-one` | Explicitly action or publish a specific issue | Implement; create one branch and commit; push; open one PR; label, comment on, and close that issue |
 | `backlog` | Explicitly process or action multiple backlog issues | Repeat `publish-one` oldest-first, completing each issue before starting the next |
 
 An issue URL alone authorizes `inspect`. Default to one issue unless the user explicitly requests a batch or count. If the request is ambiguous, stay in the less-authorized mode and report what remains.
@@ -23,7 +24,7 @@ An issue URL alone authorizes `inspect`. Default to one issue unless the user ex
 ## Required references
 
 - Read [intake.md](./references/intake.md) before classifying an issue.
-- Read [github-lifecycle.md](./references/github-lifecycle.md) completely before any `publish-one` or `backlog` action.
+- Read [github-lifecycle.md](./references/github-lifecycle.md) completely before any `pr-only`, `publish-one` or `backlog` action.
 - Load and follow `add-wappalyzer-technology` before researching or editing a definition. That skill owns eligibility, live-site evidence, fingerprints, metadata, icons, and detection validation.
 
 ## Workflow
@@ -34,7 +35,7 @@ An issue URL alone authorizes `inspect`. Default to one issue unless the user ex
 4. Stop after reporting the classification in `inspect` mode.
 5. For `ADD`, `FIX`, or `META` in an implementation-capable mode, work in `$HOME/Projects/wappalyzer/extension`, load `add-wappalyzer-technology`, and validate the result with `yarn validate` there.
 6. In `implement` mode, commit and push validated task-owned changes directly to the current upstream under the global delivery rule, complete required dependency propagation, and verify that the remote contains the commit. Do not open a PR or mutate the issue in this mode.
-7. In `publish-one` or `backlog`, follow [github-lifecycle.md](./references/github-lifecycle.md). Keep one accepted issue per branch, commit, and PR. Every handled in-scope issue must receive an appropriate non-`Acknowledged` label and be closed; outside-scope issues stay untouched.
+7. In `pr-only` mode follow only the repository and PR steps. Leave the issue open and unchanged. In `publish-one` or `backlog`, follow [github-lifecycle.md](./references/github-lifecycle.md). Keep one accepted issue per branch, commit, and PR. Every handled in-scope issue must receive an appropriate non-`Acknowledged` label and be closed; outside-scope issues stay untouched.
 8. Report every referenced issue and PR as a clickable Markdown link.
 
 ## Fetch helper

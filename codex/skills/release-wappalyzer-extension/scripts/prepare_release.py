@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 
-DEFAULT_REPO = Path.home() / "Sites" / "wappalyzer" / "extension"
+DEFAULT_REPO = Path.home() / "Projects" / "wappalyzer" / "extension"
 PREPARATION_FILE_NAME = ".release-preparation.json"
 SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 DETECTION_SUBJECT_RE = re.compile(r"^(add|update|fix)\b", re.IGNORECASE)

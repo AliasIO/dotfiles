@@ -1,9 +1,13 @@
 ---
 name: deploy-wappalyzer
-description: Inspect Wappalyzer deployment state, propagate published canonical dependency commits into declared consumers, or explicitly deploy `v4/apis` and `v4/frontend`. Use for deployment planning/status, submodule/gitlink rollout, layer/API/ECS release, frontend production rollout, or post-deploy smoke checks. Inspection is read-only; required dependency propagation, commits, and direct upstream pushes follow the global delivery rule; any deploy, production-triggering frontend push, or live mutation requires an explicit Operate request. Do not invoke merely to implement or locally verify code.
+description: Inspect legacy Wappalyzer v4 deployment state, propagate published canonical dependency commits into declared consumers, or explicitly deploy `v4/apis` and `v4/frontend`. For v5 use wappalyzer-v5-operations. Use for v4 deployment planning/status, submodule/gitlink rollout, layer/API/ECS release, frontend production rollout, or post-deploy smoke checks. Inspection is read-only; required dependency propagation, commits, and direct upstream pushes follow the global delivery rule; any deploy, production-triggering frontend push, or live mutation requires an explicit Operate request. Do not invoke merely to implement or locally verify code.
 ---
 
 # Deploy Wappalyzer
+
+## Legacy scope
+
+This helper owns the declared legacy consumers only. Follow the project instructions for automatic v5 publication.
 
 ## Select the least-authorized mode
 

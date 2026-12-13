@@ -54,7 +54,7 @@ node "$HOME/Projects/dotfiles/codex/skills/add-wappalyzer-technology/scripts/cap
   --pretty
 ```
 
-- Prefer Puppeteer’s managed Chrome unless an override is known-good.
+- For local captures set `CHROMIUM_BIN` to the Chrome for Testing executable configured under `mcp_servers.chrome-devtools`.
 - Keep capture changes in `cli/`; do not change the extension runtime merely to research a definition.
 - External-script snippets in crawler analysis can differ from the helper’s browser-collected `page.scripts`; check runtime byte limits when relying on `scripts`.
 - If the helper is blocked after producing no usable snapshot, a real headless Chrome DOM dump may corroborate rendered evidence. Do not fall back to raw HTTP alone.

@@ -9,4 +9,4 @@
 - Self-service account deletion goes through the authenticated API user route. Do not substitute browser-only Cognito deletion.
 - Preserve exact keyword-search result totals unless the API contract and caller change together; limit returned rows independently.
 - Website security headers are owned by the API headers service, not the frontend bundle.
-- A production push dispatches the GitHub Actions deployment. Report dispatch separately from successful deployment and perform at least a one-shot workflow status check when deployment is authorized; continuous monitoring requires an explicit request.
+- A production push dispatches the GitHub Actions deployment. Report dispatch separately from successful deployment and follow authorized rollouts to a terminal result unless dispatch-only. Recurring monitoring needs a separate request.

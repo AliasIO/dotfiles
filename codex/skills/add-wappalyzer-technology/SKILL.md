@@ -52,6 +52,8 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 
 ## Delivery
 
+After an upstream implementation push, follow both dependency paths in the Wappalyzer project instructions. Verify legacy consumers and the automatic v5 source update independently. Runtime deployment and browser store release need separate authority.
+
 - Name the positive and control sites used.
 - State which browser-observed fields support each rule and why they are specific.
 - State whether all positives and controls were retested after the edit.

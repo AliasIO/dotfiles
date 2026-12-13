@@ -1,6 +1,6 @@
 # GitHub Lifecycle
 
-Apply this reference only in `publish-one` or `backlog` mode. Those modes require an explicit user request for GitHub publication or backlog processing.
+In `pr-only` mode use only the repository, branch, commit and PR sections. Reference the issue without automatic closing keywords and stop after verifying the PR. The complete lifecycle applies only to `publish-one` or `backlog`. Those modes require an explicit user request for GitHub publication or backlog processing.
 
 ## Repository and branch
 

@@ -38,7 +38,7 @@ The apply mode fetches the selected canonical remote, force-replaces only its de
 ## Required order
 
 1. Commit, validate, and push the canonical `extension` change.
-2. Apply `extension`. Review exact staged gitlinks in `cli` and `static`; commit and push them separately.
+2. Apply `extension`. Review exact staged gitlinks in `cli` and publish that parent. The independent v5 Actions updater owns `vendor/extension` and `vendor/cli`. Verify both pins and the generated catalog using `v5/docs/decisions/2026-12-05-detection-source-updates.md`.
 3. After the `cli` gitlink commit is published, apply `cli`. Review, commit, and push the `v4/apis` parent gitlinks.
 4. Commit, validate, and push canonical `v4/apis-shared` changes, then apply `apis-shared`; review and publish the `v4/apis` gitlinks and any staged `extract/` alias paths.
 5. Run `--check` again. Resolve every mismatch before deployment.

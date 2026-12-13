@@ -9,7 +9,9 @@
     "wappalyzer-frontend",
     "deploy-wappalyzer",
     "operate-wappalyzer-mass-lookup",
-    "release-wappalyzer-extension"
+    "release-wappalyzer-extension",
+    "wappalyzer-v5-frontend",
+    "wappalyzer-v5-operations"
   ],
   "obsolete": [
     "action-crisp-conversation",

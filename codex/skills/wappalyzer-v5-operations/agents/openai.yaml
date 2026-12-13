@@ -1,0 +1,3 @@
+interface:
+  display_name: "Wappalyzer v5 Operations"
+  short_description: "Inspect and verify Wappalyzer production operations"

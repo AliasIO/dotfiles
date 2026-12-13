@@ -317,10 +317,17 @@ function prepare(manifest) {
         )
       }
 
-      if (fs.realpathSync(path.dirname(destination)) !== repositoryRealPath) {
-        fail(
-          `Nested AGENTS destination must be at its repository root: ${destination}`
-        )
+      const parent = fs.realpathSync(path.dirname(destination))
+      const relative = path.relative(repositoryRealPath, path.join(parent, 'AGENTS.md'))
+      if (
+        path.basename(destination) !== 'AGENTS.md' ||
+        relative.startsWith('../') || path.isAbsolute(relative) ||
+        /[*?\[\]\\]/.test(relative) ||
+        link.exclude !== '/' + relative ||
+        fs.realpathSync(runGit(parent, ['rev-parse', '--show-toplevel'])) !== repositoryRealPath ||
+        runGit(repository, ['ls-files', '--', relative])
+      ) {
+        fail(`Expected an untracked AGENTS.md and exact repository exclusion: ${destination}`)
       }
 
       excludePath = getExcludePath(repository)

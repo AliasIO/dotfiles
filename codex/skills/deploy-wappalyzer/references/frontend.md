@@ -16,12 +16,12 @@ Working directory: `$HOME/Projects/wappalyzer/v4/frontend`
 2. Decide whether the automatic quick build is sufficient. If a full build is required, state that a master push also triggers quick and explicitly dispatch the full workflow after publication.
 3. Push the intended `master` commit only with Operate authority.
 4. Capture the workflow run ID. Acknowledge “dispatched” before verification.
-5. Perform a one-shot status inspection and a narrow HTTP/product smoke check. Watch continuously only when requested.
+5. Unless dispatch-only, follow this run to completion with bounded backoff. Verify the actual legacy target using its current distribution and artifact. The public website now serves v5. Do not use that route as evidence of a legacy release.
 
 ```bash
 gh run list --workflow deploy-v2.yml --limit 3
 gh run view <run-id>
-curl -I https://www.wappalyzer.com
+curl -I "$VERIFIED_LEGACY_TARGET"
 ```
 
 For a full workflow dispatch:
