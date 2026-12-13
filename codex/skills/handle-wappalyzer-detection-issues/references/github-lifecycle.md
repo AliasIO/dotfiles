@@ -38,7 +38,7 @@ End every PR body, PR comment, and issue comment posted under the user's account
 — Codex
 ```
 
-Prefer `--body-file` or a safely quoted here-document over inline shell strings. Do not thank or directly address the reporter; write concise project-facing resolution notes.
+Prefer `--body-file` or a safely quoted here-document over inline shell strings. Keep the main resolution note concise and project-facing; put any reporter-facing explanation in a `Customer note:` section (see below).
 
 ## Labels and mandatory closure
 
@@ -54,7 +54,21 @@ Every handled in-scope issue is commented on, given the most accurate label, and
 | `Works as intended` | Current behavior is correct or the report is not reproducible | State the verification result |
 | `Won't fix` | The behavior is understood but intentionally unsupported or cannot be implemented safely | State the reason |
 | `Not eligible` | Normal extension intake fails the support or eligibility bar | State the eligibility reason |
-| `More info needed` | Investigation still has a concrete blocker | State exactly what information or usable evidence is missing, why it is required, and that a new issue can be opened with it |
+| `More info needed` | Investigation still has a concrete blocker | State exactly what information or usable evidence is missing, why it is required, and include a `Customer note:` asking the reporter to reply with those details |
+
+### Customer note
+
+When closing a form-submitted issue, the contributor email webhook extracts an optional `Customer note:` section from the closing maintainer comment (stopping before `— Codex`) and includes it in the customer's email:
+
+```text
+Customer note:
+Please reply with two or three live public websites using Example Tool and any visible client-side signal (such as a script URL, cookie, or HTML attribute).
+```
+
+- **Required** when closing as `More info needed`: state clearly what specific information or live URLs are missing so the customer can reply directly to the email.
+- **Recommended** when closing as `Not eligible`, `Won't fix`, or `Works as intended` (or whenever a brief plain-English explanation helps the customer understand the decision).
+- Write plain, helpful text with no internal jargon, no private GitHub/PR links, and no signature; keep `— Codex` as the final line after the note.
+- Post the comment and apply the label **before** closing the issue so the `closed` webhook captures both the final label and the customer note.
 
 Outside-scope issues and issues belonging to another repository or subsystem remain untouched: do not comment, label, or close them.
 
