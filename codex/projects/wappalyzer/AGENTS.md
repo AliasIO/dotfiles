@@ -44,6 +44,7 @@
 
 - Questions, reviews, issue URLs, status checks, and diagnosis default to Inspect. “Fix” or “implement” selects Implement, including the global task-scoped commit and direct upstream push after validation. “Open a PR”, “process the backlog”, or equivalent selects Publish. A live operation, including a push that itself triggers production, must be requested explicitly.
 - Never deploy `v2`, or deploy a non-production stack capable of mutating a shared live resource, without explicit permission in the current task. Cognito-trigger services attached to the shared user pool are production-impacting at every stage.
+- Existing `wappalyzer-v5-staff-*` CloudFormation stacks, S3 buckets, DynamoDB tables, and Lambdas are **live production** (historical preview names promoted in place, tagged `Environment=production`); treat them with full production Operate controls, never as a disposable preview or staging environment.
 - Do not broaden authority because a workflow normally continues into another mode. Report the next step when it is not authorized.
 
 ## Routing
