@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "roots": {
+    "workspace": "$HOME/Projects/iso100",
+    "canonical": "$HOME/Projects/dotfiles/codex/projects/iso100"
+  },
+  "links": [
+    {
+      "destination": "apps/studio/AGENTS.md",
+      "source": "scopes/apps/studio/AGENTS.md",
+      "repository": ".",
+      "exclude": "/apps/studio/AGENTS.md"
+    },
+    {
+      "destination": "packages/portfolio-renderer/AGENTS.md",
+      "source": "scopes/packages/portfolio-renderer/AGENTS.md",
+      "repository": ".",
+      "exclude": "/packages/portfolio-renderer/AGENTS.md"
+    },
+    {
+      "destination": "ios/AGENTS.md",
+      "source": "scopes/ios/AGENTS.md",
+      "repository": ".",
+      "exclude": "/ios/AGENTS.md"
+    }
+  ]
+}

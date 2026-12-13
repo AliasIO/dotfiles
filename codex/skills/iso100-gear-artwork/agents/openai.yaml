@@ -1,0 +1,4 @@
+interface:
+  display_name: "ISO100 Gear Artwork"
+  short_description: "Create accurate camera and lens SVG artwork"
+  default_prompt: "Use $iso100-gear-artwork to create calibrated SVG artwork for this camera or lens."

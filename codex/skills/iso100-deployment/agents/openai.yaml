@@ -1,0 +1,3 @@
+interface:
+  display_name: "ISO100 Deployment"
+  short_description: "Plan and verify protected ISO100 releases"
