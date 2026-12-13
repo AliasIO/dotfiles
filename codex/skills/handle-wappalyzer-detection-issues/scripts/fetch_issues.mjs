@@ -444,7 +444,7 @@ async function main() {
       state: options.state,
       limit: options.limit,
       comments: options.comments,
-      preferred_source: haveGhAuth() ? 'gh' : (process.env.GITHUB_TOKEN || process.env.GH_TOKEN ? 'api-token' : 'api-unauthenticated'),
+      preferred_source: null, // Authentication is resolved only for a real fetch.
     }
 
     console.log(JSON.stringify(output, null, options.pretty ? 2 : 0))

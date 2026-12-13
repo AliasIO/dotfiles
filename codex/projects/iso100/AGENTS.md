@@ -50,7 +50,6 @@ Keep public portfolios neutral, image-led and free of ISO100 chrome. Only free p
 
 - For `PhosphorIcon` changes verify the corresponding `ph-` symbol in each affected app's `public/assets/phosphor-icons.svg`. Audit component usages against the sprite before build or deployment. Missing symbols can fail silently.
 - Mark new shared-account resources as ISO100-owned. Use `$iso100-gear-artwork` for calibrated gear drawings, draft manifests and promotions.
-
 - Build the marketing app with `npm run build:marketing` and the Studio app with `npm run build:studio`.
 - Root `npm run build` runs the design-system registry check and TypeScript validation; it does not build either Nuxt app.
 - Regenerate and verify the public renderer sample with `npm --prefix packages/portfolio-renderer run generate:sample` and `npm --prefix packages/portfolio-renderer run verify:sample` when renderer behavior changes.

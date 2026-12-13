@@ -19,7 +19,7 @@ def module(name, path):
 
 
 installer = module('skill_override_apply', ROOT/'apply.py')
-validator = module('skill_quick_validate', ROOT/'payloads/system/skill-creator/scripts/quick_validate.py')
+validator = module('skill_quick_validate', ROOT/'quick_validate.py')
 
 
 class ValidatorTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class ValidatorTests(unittest.TestCase):
 
     def test_runs_without_site_packages(self):
         self.write()
-        result = subprocess.run([sys.executable, '-S', str(ROOT/'payloads/system/skill-creator/scripts/quick_validate.py'), str(self.folder)], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, '-S', str(ROOT/'quick_validate.py'), str(self.folder)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
 
 
@@ -184,6 +184,30 @@ class InstallerTests(unittest.TestCase):
         (cache/'2.0.0').mkdir()
         with self.assertRaises(ValueError): installer.plan(self.manifest, self.home)
         self.assertEqual((self.home/'skills/example/SKILL.md').read_bytes(), b'old')
+
+    def test_version_selector_accepts_only_reviewed_content(self):
+        item = self.entries[0]
+        folder = 'plugins/cache/provider/example/*/skills/example'
+        item.update(skill='example', target=folder+'/SKILL.md', installation_root=folder)
+        self.save()
+        self.assertEqual(installer.plan(self.manifest, self.home), [])
+        for version in ['1.0', '2.0']:
+            target = self.home / folder.replace('*', version) / 'SKILL.md'
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'old')
+        jobs = installer.plan(self.manifest, self.home)
+        self.assertEqual(len(jobs), 2)
+        self.assertTrue(all(j['status'] == 'ready' for j in jobs))
+        target.write_bytes(b'upstream change')
+        with self.assertRaises(ValueError):
+            installer.plan(self.manifest, self.home)
+        self.assertEqual(jobs[0]['target'].read_bytes(), b'old')
+
+    def test_version_selector_rejects_broad_glob(self):
+        self.entries[0].update(skill='example', target='plugins/cache/*/example/*/skills/example/SKILL.md')
+        self.save()
+        with self.assertRaises(ValueError):
+            installer.plan(self.manifest, self.home)
 
     def test_write_failure_rolls_back_earlier_files(self):
         self.add('second.md', None, b'second')

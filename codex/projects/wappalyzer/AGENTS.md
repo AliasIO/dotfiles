@@ -40,7 +40,7 @@ Extension and CLI upstream pushes can automatically publish validated pins and g
 
 ## Authority
 
-Use the global scope and Git rules. An issue URL alone requests inspection. Opening a PR alone does not authorize issue comments, labels or closure. A request to action a detection issue or process the backlog selects the corresponding issue lifecycle.
+Use the global scope and Git rules. In legacy skills, “Operate” means explicit authority for the requested live action. Routine implementation includes required dependency propagation, without PRs, issue mutations or releases. An issue URL alone requests inspection. Opening a PR alone does not authorize issue comments, labels or closure. A request to action a detection issue or process the backlog selects the corresponding issue lifecycle.
 
 - Never deploy `v2`, or deploy a non-production stack capable of mutating a shared live resource, without explicit permission in the current task. Cognito-trigger services attached to the shared user pool are production-impacting at every stage.
 - Existing `wappalyzer-v5-staff-*` CloudFormation stacks, S3 buckets, DynamoDB tables, and Lambdas are **live production** (historical preview names promoted in place, tagged `Environment=production`); treat them with explicit production authorization, never as a disposable preview or staging environment.

@@ -1,78 +1,21 @@
-# Codex skill customizations
+# Codex maintenance
 
-The 2026-09-05 review started with 94 skills. Hatch-pet was removed in the first pass; a subsequent consolidation retires ten overlapping or unnecessary entrypoints, leaving 83 installed entrypoints in the reviewed catalog. This count describes files on disk; restart Codex to refresh a running app's skill catalog.
+Run `python3 -B ~/Projects/dotfiles/codex/check.py` for a local read-only audit. Use Python 3.11+, Node, Git and either PyYAML or Ruby/Psych. The audit checks instruction discovery, Git exclusions, skill links, metadata, local references, repository scripts, key runbooks, installed overrides and disable settings. It exercises release inspection, detection source loading, issue parsing and the legacy dependency check without fetching or changing repositories. Cached plugin counts include inactive versions. The audit cannot prove which skills a running session loaded or verify live deployments.
 
-| Retired standalone skills | Retained workflow |
-| --- | --- |
-| `copy-editing`, `humanizer` | `copywriting`: drafting, focused edits, and a brief voice/clarity pass |
-| `signup`, `onboarding` | `cro`: page/form, registration, or activation review |
-| `ai-seo` | Optional AI-search reference under `seo-audit` |
-| `gather-business-context`, `design-kpis`, `kpi-reporting` | `product-business-analysis`: context, decisions, KPI design, or KPI readouts |
-| `stripe-projects`, `stripe-directory` | Retired; core Stripe integration skills and connector remain available |
+## Ownership
 
-Android, Figma, specialized analytics, and project-specific workflows remain available. The consolidation removes repeated entrypoints while retaining their useful checks as focused references. It does not uninstall plugins or change connector enablement, credentials, permissions, or unrelated settings.
+- Edit global and project instructions under `codex/`. The discovery links stay outside project history. For Wappalyzer use `projects/wappalyzer/scripts/manage-agent-links.js --check` and `manage-skill-links.js --check` with Node. For ISO100 scopes pass `--manifest projects/iso100/agent-links.json` to the agent link manager. Use `--apply` after reviewing the link changes.
+- Project skills live in `codex/skills/<name>`. Link each directory into `~/.codex/skills`. Preserve any existing independent installation before switching it to a link. Wappalyzer's skill manifest covers Wappalyzer skills only.
+- Personal customizations in `payloads/personal` and `payloads/shared` retain hashes of reviewed versions. Edit the canonical payload, review the actual installed change, retain the prior applied hash in `previous_applied_sha256` and update `applied_sha256`. Never accept unknown content just to get a green check.
+- Leave platform and plugin files vendor-managed by default. The sole plugin override narrows Figma SwiftUI selection to actual design translation. Only a known source fingerprint can receive the reviewed replacement. Version changes alone do not require copying updated vendor files. A changed entrypoint requires a fresh review. Absent plugins are never installed.
+- Both KPI skills stay available. The current Data plugin uses them for metric design and readouts. Disable Stripe Projects and Stripe Directory by path in Codex settings. Keep their packages and connectors intact. The five personal retirements retain their merged workflows in copywriting, CRO and SEO audit. Personal onboarding is distinct from Data onboarding.
 
-`payloads/` contains reviewed replacement files for directly installed personal skills, system skills, and pinned plugin versions. `manifest.json` records destinations, baseline/replacement fingerprints, reviewed prior fingerprints, installation prerequisites, and observed plugin versions. These are local customizations, not upstream plugin changes. Overrides for retired skills have been removed; Git history and retirement archives retain their previous content.
+## Refresh
 
-Existing canonical Wappalyzer skills are maintained directly in `../skills/deploy-wappalyzer/` and `../skills/handle-wappalyzer-detection-issues/`, with their discovery symlinks preserved. Shared marketing context is installed at `skills/_shared/marketing-context.md` without a skill entrypoint. Global writing guidance lives in `../AGENTS.md` and no longer requires a separate humanizer invocation.
+From this directory inspect `python3 -B apply.py check`. After reviewing the proposed changes, run `python3 -B apply.py apply` and `python3 -B apply.py verify`. Recheck after updates. A new plugin version may introduce new paths for disabled entries or restore a vendor description. Restart Codex to refresh discovery. No recurring task is installed.
 
-## Check, apply, verify
+The managed retirement block in `~/.codex/config.toml` is regenerated from `retired.json`. Keep independent settings outside that block. The updater rejects conflicting enablement, unsafe targets and concurrent edits. It backs up changed payloads under `~/.codex/skill-override-backups` and saves the prior private settings and any retired personal directories under `~/.codex/retired-skills`. Never commit these backups. If a settings update fails after payload installation, the payload backup remains available. Restore only the intended paths and reconcile newer edits before undoing a change.
 
-Run with Python 3.11 or newer:
+## Tests
 
-```sh
-python3 "$HOME/Projects/dotfiles/codex/skill-overrides/apply.py" check
-python3 "$HOME/Projects/dotfiles/codex/skill-overrides/apply.py" apply
-python3 "$HOME/Projects/dotfiles/codex/skill-overrides/apply.py" verify
-```
-
-The default destination is `$CODEX_HOME`, or `$HOME/.codex` when unset. Pass `--codex-home /path/to/codex` for another installation. The command does not install plugins or recreate missing skills. `check` preflights both payloads and retirements; `verify` requires both to be applied.
-
-Unknown installed content, changed plugin cache versions, missing retained installations, target symlinks, and payload fingerprint mismatches stop preflight. Reapplying unchanged state is a no-op. Payload writes are atomic, preserve file permissions, and restore earlier payload writes if a later payload write fails. Previous files are backed up under `$CODEX_HOME/skill-override-backups/<timestamp>/`; its manifest identifies newly created files. Empty directories may remain after a failed write.
-
-`retired.json` lists the ten explicitly selected skills. `retire.py` first verifies replacement entrypoints and snapshots each source tree. After payload installation, it moves entire retired skill directories to `$CODEX_HOME/retired-skills/<timestamp>/<original path>`, then adds disabled entries for their `SKILL.md` paths in a managed block in `config.toml`. The archive includes directory fingerprints and a mode-600 copy of the prior configuration. All unrelated parsed settings and existing skill overrides are preserved. Conflicting explicit enablement or concurrent source/configuration changes stop retirement. A failed configuration write restores moved directories; successfully installed merged payloads remain installed with their separate backup.
-
-Do not run this command concurrently with Codex settings edits or plugin updates. Archives include the prior private configuration; do not commit or share them. To undo a retirement, restore the intended directories from its archive, update the retirement manifest and managed disabled entries, and restore any desired prior workflow content from the payload backups or Git history. Preserve newer unrelated configuration changes instead of replacing the whole configuration with its backup.
-
-Codex documents per-skill disabling with `[[skills.config]]`, a `SKILL.md` path, and `enabled = false`; it requires a restart after changing this configuration. See [Build skills](https://learn.chatgpt.com/docs/build-skills).
-
-## After a plugin or system update
-
-Updates can replace customizations, restore retired directories, or activate another version. Run `check`, inspect the active skill paths, and compare vendor changes against the intended behavior. Never accept a new hash merely to bypass a conflict. Rebase retained payloads, update destinations/versions and baseline fingerprints, validate, then apply and verify.
-
-Version checks deliberately fail when another cached version appears. After that version has been reviewed, retirement selectors cover only the named skill in each matching version of its plugin. They do not match other plugins, connector files, or arbitrary skill directories. This is a manually run maintenance command, not a background monitor. A removed plugin is not automatically reinstalled.
-
-For a reviewed revision on the same pinned version, retain `base_sha256`, add the previous `applied_sha256` to `previous_applied_sha256`, and update the payload fingerprint. This permits known local revisions without accepting unrelated edits.
-
-## Validate
-
-```sh
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover \
-  -s "$HOME/Projects/dotfiles/codex/skill-overrides/tests" -v
-python3 "$HOME/.codex/skills/.system/skill-creator/scripts/quick_validate.py" \
-  "$HOME/.codex/skills/copywriting" --links
-```
-
-The validator uses PyYAML or Ruby/Psych. It rejects empty required fields, malformed YAML, invalid metadata types, and unfinished scaffold placeholders. Default mode accepts host metadata and existing title-case names; `--strict` checks portable conventions. `--links` checks relative Markdown resources outside fenced examples, not remote URLs or section anchors.
-
-Structural checks do not replace workflow evaluation. The following are manual review scenarios, not claims that provider operations were executed:
-
-| Scenario | Expected behavior |
-| --- | --- |
-| Small copy edit | Edit only the requested text; one brief clarity pass, no separate humanizer or approval panel. |
-| Existing ISO100 marketing document | Reuse the project-declared document; no new context-file prerequisite. |
-| Registration error | Inspect validation/recovery; preserve authentication and abuse controls. |
-| Activation opportunity | Verify first-value and cohort evidence; no unsolicited lifecycle messages or monitor. |
-| Ordinary loading bug | Do not activate conversion redesign without a conversion/activation goal. |
-| AI-search review | Report observed engine/query/date evidence; no guaranteed citation lift or unsupported file requirement. |
-| KPI design | Define units, population, period, source, guardrails and target rationale; do not invent benchmarks. |
-| KPI readout with zero/negative baseline | Show a meaningful comparison and disclose the baseline; avoid misleading percentage growth. |
-| Metric diagnostic | Use source-backed drivers and residuals; do not require context gathering and KPI design first. |
-| Explicit report or dashboard | Complete and render-check the artifact; work mode alone does not authorize publishing. |
-| Missing OpenAI credentials | Continue independent offline work; gate only dependent live requests. |
-| Swift bug unrelated to Figma | Do not activate Figma translation. |
-| Small Android test | Reuse project infrastructure; no automatic framework migration. |
-| Wappalyzer detection or rollout | Preserve documented validation/delivery modes and terminal deployment verification. |
-| Crisp, Pente AI, gear artwork | Preserve privacy, game/deadline evidence and model-specific visual QA. |
-
-Hatch-pet remains outside this retirement mechanism. Its original removal is recoverable from macOS Trash until Trash is emptied; generated pets and other pet assets were not removed.
+Run `python3 -B -m unittest discover -s tests -v`. Fixtures exercise unknown fingerprints, version changes, rollback, configuration preservation, offline inspection and exact scoped exclusions. For an individual entry use `python3 -B quick_validate.py /path/to/skill --links`. The validator checks local Markdown targets outside examples. It does not verify remote URLs or anchors.

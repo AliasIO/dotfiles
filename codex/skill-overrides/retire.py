@@ -52,19 +52,22 @@ def render_config(original, paths):
     before = tomllib.loads(text)
     if text.count(START) != text.count(END) or text.count(START) > 1:
         raise ValueError('Malformed managed skill-retirement block')
-    old_paths = []
     if START in text:
         a, b = text.index(START), text.index(END)
         if b < a: raise ValueError('Malformed managed skill-retirement block order')
         block = text[a:b]
-        old_paths = [e['path'] for e in tomllib.loads(block).get('skills',{}).get('config',[])]
+        # The managed block is regenerated from the current manifest. Preserve
+        # manual settings outside it and reject unexpected contents inside it.
+        for entry in tomllib.loads(block).get('skills', {}).get('config', []):
+            if set(entry) != {'path', 'enabled'} or entry['enabled'] is not False:
+                raise ValueError('Unexpected setting in managed block')
         text = text[:a] + text[b+len(END):]
     base = tomllib.loads(text)
     entries = base.get('skills',{}).get('config',[])
     if not isinstance(entries,list): raise ValueError('skills.config must be an array')
     # Resolve aliases such as /var and /private/var before comparing paths.
     canonical = lambda path: str(Path(path).expanduser().resolve())
-    targets = sorted({canonical(path) for path in [*paths, *old_paths]})
+    targets = sorted({canonical(path) for path in paths})
     # Do not alter or silently override unrelated user settings.
     for entry in entries:
         if entry.get('path') and canonical(entry['path']) in targets and entry.get('enabled') is not False:
@@ -90,26 +93,39 @@ def plan(manifest_path, codex_home):
     if data.get('version') != 1: raise ValueError('Unsupported retirement manifest')
     jobs, config_paths, seen = [], [], set()
     for item in data['skills']:
-        exact = inside(root, item['path'])
+        exact = inside(root, item['path']) if 'path' in item else None
         pattern = item['pattern']
         parts = Path(pattern).parts
         if Path(pattern).is_absolute() or '..' in parts or '**' in parts:
             raise ValueError(f'Unsafe retirement pattern: {pattern}')
         if '*' in pattern and (len(parts) != 7 or parts[:2] != ('plugins','cache') or parts[4] != '*' or parts[5] != 'skills' or any('*' in part for i,part in enumerate(parts) if i != 4)):
             raise ValueError(f'Retirement wildcard must select one plugin version: {pattern}')
+        if not parts or parts[-1] != item['name'] or any(c in pattern for c in '?[]'):
+            raise ValueError(f'Invalid skill selector: {pattern}')
+        if parts[0] == 'plugins':
+            if len(parts) != 7 or parts[1] != 'cache' or parts[5] != 'skills':
+                raise ValueError(f'Expected a plugin skill: {pattern}')
+            # Disable by path only. Keep the plugin package and connector intact.
+            for target in root.glob(pattern):
+                inside(root, str(target.relative_to(root)))
+                entry = target / 'SKILL.md'
+                if target.is_symlink() or entry.is_symlink() or not entry.is_file():
+                    raise ValueError(f'Invalid plugin skill: {target}')
+                config_paths.append(str(entry))
+            continue
+        if parts != ('skills', item['name']) or exact != root/pattern:
+            raise ValueError(f'Expected a single personal skill: {pattern}')
         config_paths.append(str(exact/'SKILL.md'))
-        for target in sorted(set([exact,*root.glob(pattern)])):
-            inside(root,str(target.relative_to(root)))
-            config_paths.append(str(target/'SKILL.md'))
-            if not target.exists() and not target.is_symlink(): continue
-            if target.is_symlink() or not target.is_dir() or not (target/'SKILL.md').is_file():
-                raise ValueError(f'Retirement requires a regular skill directory: {target}')
-            if target in seen: raise ValueError(f'Duplicate retirement: {target}')
-            seen.add(target)
-            replacement = item.get('replacement')
-            if replacement and not (target.parent/replacement/'SKILL.md').is_file():
-                raise ValueError(f'Replacement skill is absent: {replacement}')
-            jobs.append({'target':target,'relative':str(target.relative_to(root)),'digest':tree_digest(target),'name':item['name']})
+        target = exact
+        if not target.exists() and not target.is_symlink(): continue
+        if target.is_symlink() or not target.is_dir() or not (target/'SKILL.md').is_file():
+            raise ValueError(f'Retirement requires a regular skill directory: {target}')
+        if target in seen: raise ValueError(f'Duplicate retirement: {target}')
+        seen.add(target)
+        replacement = item.get('replacement')
+        if replacement and not (target.parent/replacement/'SKILL.md').is_file():
+            raise ValueError(f'Replacement skill is absent: {replacement}')
+        jobs.append({'target':target,'relative':str(target.relative_to(root)),'digest':tree_digest(target),'name':item['name']})
     config = root/'config.toml'
     if config.is_symlink() or (config.exists() and not config.is_file()):
         raise ValueError('Codex config must be a regular file for this managed update')

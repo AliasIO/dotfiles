@@ -45,6 +45,7 @@ def prose_lines(text):
 def missing_links(skill_md, content):
     missing = []
     for number, line in prose_lines(content):
+        line = re.sub(r'(`+).*?\1', '', line)
         for match in re.finditer(r'!?\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)(?:\s+"[^"]*")?\)', line):
             target = match.group(1).strip('<>')
             url = urlsplit(target)

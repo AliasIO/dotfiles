@@ -101,19 +101,41 @@ class RetirementTests(unittest.TestCase):
         retire.apply(self.plan())
         self.assertEqual(tomllib.loads(self.config.read_text())['skills']['config'],[entry])
 
-    def test_new_version_is_archived_without_touching_connector(self):
+    def test_new_version_is_disabled_without_touching_package(self):
         base=self.home/'plugins/cache/vendor/plugin'
         for version in ['1.0','2.0']:
             for name in ['old','combined']:
                 p=base/version/'skills'/name;p.mkdir(parents=True);(p/'SKILL.md').write_text('# Skill')
             (base/version/'.mcp.json').write_text('{"connector":"keep"}')
         self.data['skills']=[{'name':'old','path':'plugins/cache/vendor/plugin/1.0/skills/old','pattern':'plugins/cache/vendor/plugin/*/skills/old','replacement':'combined'}];self.save()
-        prepared=self.plan();self.assertEqual(len(prepared['jobs']),2)
+        prepared=self.plan();self.assertEqual(len(prepared['jobs']),0)
         retire.apply(prepared)
         for version in ['1.0','2.0']:
-            self.assertFalse((base/version/'skills/old').exists())
+            self.assertTrue((base/version/'skills/old/SKILL.md').is_file())
+            entries=tomllib.loads(self.config.read_text())['skills']['config']
+            self.assertIn({'path':str(base/version/'skills/old/SKILL.md'),'enabled':False},entries)
             self.assertTrue((base/version/'skills/combined/SKILL.md').exists())
             self.assertEqual((base/version/'.mcp.json').read_text(),'{"connector":"keep"}')
+
+    def test_retired_plugin_settings_follow_new_version_and_restore_selection(self):
+        folder = 'plugins/cache/provider/plugin/*/skills/old'
+        self.data['skills'] = [{'name': 'old', 'pattern': folder}]
+        self.save()
+        first = self.home / folder.replace('*', '1') / 'SKILL.md'
+        first.parent.mkdir(parents=True)
+        first.write_text('one')
+        retire.apply(self.plan())
+        second = self.home / folder.replace('*', '2') / 'SKILL.md'
+        second.parent.mkdir(parents=True)
+        second.write_text('two')
+        self.assertTrue(retire.pending(self.plan()))
+        retire.apply(self.plan())
+        self.assertEqual(len(tomllib.loads(self.config.read_text())['skills']['config']), 2)
+        self.data['skills'] = []
+        self.save()
+        retire.apply(self.plan())
+        self.assertEqual(tomllib.loads(self.config.read_text()), tomllib.loads(self.initial.decode()))
+        self.assertEqual(first.read_text() + second.read_text(), 'onetwo')
 
     def test_unrelated_skill_overrides_survive(self):
         self.config.write_bytes(self.initial+b'\n[[skills.config]]\npath = "/other/skill/SKILL.md"\nenabled = false\n')

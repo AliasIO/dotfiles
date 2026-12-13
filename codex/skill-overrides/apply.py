@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check, apply, or verify version-pinned Codex skill customizations."""
+"""Check, apply, or verify fingerprint-checked Codex skill customizations."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -25,6 +25,31 @@ def contained(root, relative):
     return result
 
 
+def expand_entries(root, entries):
+    """Only the version component can vary. Never create a missing plugin."""
+    for entry in entries:
+        pattern = entry['target']
+        if '*' not in pattern:
+            yield entry
+            continue
+        parts = Path(pattern).parts
+        if (len(parts) != 8 or parts[:2] != ('plugins', 'cache') or
+                parts[4:] != ('*', 'skills', entry['skill'], 'SKILL.md') or
+                pattern.count('*') != 1 or any(c in pattern for c in '?[]') or
+                '..' in parts or str(Path(pattern).parent) != entry['installation_root']):
+            raise ValueError(f'Unsafe plugin selector: {pattern}')
+        parent = contained(root, '/'.join(parts[:4]))
+        if not parent.is_dir():
+            continue
+        for version in sorted(parent.iterdir()):
+            if not version.is_dir() or not version.name[:1].isdigit():
+                continue
+            if version.is_symlink():
+                raise ValueError(f'Expected a regular plugin version directory: {version}')
+            target = pattern.replace('*', version.name)
+            yield dict(entry, target=target, installation_root=str(Path(target).parent))
+
+
 def plan(manifest_path, codex_home):
     package = manifest_path.parent.resolve()
     root = codex_home.resolve()
@@ -37,7 +62,7 @@ def plan(manifest_path, codex_home):
         actual = sorted(p.name for p in parent.iterdir() if p.is_dir() and p.name[:1].isdigit()) if parent.is_dir() else []
         if actual != sorted(expected):
             errors.append(f'{directory}: cached versions changed from {expected} to {actual}; verify the active skill catalog and rebase before applying')
-    for entry in manifest['files']:
+    for entry in expand_entries(root, manifest['files']):
         try:
             target = contained(root, entry['target'])
             source = contained(package, entry['source'])
@@ -148,7 +173,7 @@ def main():
         if retirement:
             print(f"Skill retirement directories: {len(retirement['jobs'])}; settings {'applied' if args.operation == 'apply' or not retire.pending(retirement) else 'ready'}.")
         if retired_archive:
-            print(f'Removed skill directories archived at {retired_archive}')
+            print(f'Retirement settings and any moved skills backed up at {retired_archive}')
         return 0
     except (ValueError, OSError, json.JSONDecodeError) as exc:
         print(str(exc))
