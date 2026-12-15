@@ -82,8 +82,9 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--safari",
-        action="store_true",
-        help="Build Safari artifacts too.",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Build the Safari Mac app project (default). Use --no-safari to skip it.",
     )
     return parser.parse_args()
 
@@ -450,7 +451,8 @@ def artifact_hashes(repo: Path, paths: list[Path]) -> dict[str, str]:
 
 
 def find_safari_outputs(build_dir: Path) -> list[str]:
-    return sorted(str(path) for path in build_dir.rglob("*.xcodeproj"))
+    # Only the current output: older converter projects carry the wrong identifiers.
+    return sorted(str(path) for path in (build_dir / "safari").rglob("*.xcodeproj"))
 
 
 def get_preparation_path(repo: Path) -> Path:
@@ -772,7 +774,7 @@ def print_summary(
     if preparation["safari_requested"] and preparation["safari_outputs"]:
         safari_status = ", ".join(preparation["safari_outputs"])
     elif preparation["safari_requested"]:
-        safari_status = "requested, but no .xcodeproj path was found under build/"
+        safari_status = "requested, but no .xcodeproj path was found under build/safari/"
     else:
         safari_status = "not requested"
     print(f"Safari: {safari_status}")
@@ -796,16 +798,18 @@ def main() -> int:
         require_repo(repo)
 
         if args.mode == "inspect":
-            if args.version or args.safari:
+            if args.version or args.safari is not None:
                 raise RuntimeError("inspect mode does not accept --version or --safari.")
             inspect_release(repo, commands_run)
             return 0
+
+        safari_requested = args.safari is not False
 
         if args.mode == "prepare":
             preparation = prepare_release(
                 repo,
                 args.version,
-                args.safari,
+                safari_requested,
                 commands_run,
             )
             print_summary(
@@ -819,7 +823,7 @@ def main() -> int:
         preparation = get_or_create_preparation(
             repo,
             args.version,
-            args.safari,
+            safari_requested,
             commands_run,
         )
         release_commit = publish_release(repo, preparation, commands_run)

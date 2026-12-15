@@ -25,7 +25,7 @@ Prepare local artifacts only. The helper may fetch and fast-forward local `maste
 python3 "$HOME/Projects/dotfiles/codex/skills/release-wappalyzer-extension/scripts/prepare_release.py" prepare
 ```
 
-Add `--version x.y.z` only for an explicit version and `--safari` only when Safari was requested.
+Add `--version x.y.z` only for an explicit version and leave the rest at its defaults. Safari is included by default. Pass `--no-safari` only when asked to leave it out.
 
 ## Release
 
@@ -40,7 +40,8 @@ python3 "$HOME/Projects/dotfiles/codex/skills/release-wappalyzer-extension/scrip
 - Use `$HOME/Projects/wappalyzer/extension`, branch `master`, upstream `origin/master`.
 - Treat `src/manifest.json` as the canonical version source and default to a patch bump.
 - Use `yarn build:release`; do not substitute fast or manual build paths.
-- Build Safari only when explicitly requested; stop if `xcrun` is unavailable.
+- Build Safari with every release, so its store version does not fall behind. Stop if `xcrun` is unavailable. `bin/build-safari.js` owns the App Store identifiers: never change them, including their case.
+- Publish the Git release before opening the Safari project in Xcode, which changes the hashed files.
 - Stop on unrecognized tracked changes or divergent Git history; never auto-stash.
 - Use `build/webextension-v3.zip` for Chrome/Firefox and `build/webextension-edge.zip` for Edge.
 - Keep Chrome Web Store, AMO, Edge Add-ons, and Safari store upload outside this skill.
