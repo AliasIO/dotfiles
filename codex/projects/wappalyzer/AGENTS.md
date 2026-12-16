@@ -50,15 +50,14 @@ Use the global scope and Git rules. In legacy skills, “Operate” means explic
 
 | Task | Canonical instructions |
 | --- | --- |
-| Technology research, definition changes, metadata, icons, and detection validation | `$add-wappalyzer-technology` |
-| Detection issue intake, classification, implementation, PRs, labels, comments, and closure | `$handle-wappalyzer-detection-issues` |
-| Workspace, public site and shared UI | `$wappalyzer-v5-frontend` |
-| v5 operations and deployment | `$wappalyzer-v5-operations` |
-| Legacy dependency propagation and v4 API/frontend deployment | `$deploy-wappalyzer` |
-| Mass-lookup status, operation, repair, and troubleshooting | `$operate-wappalyzer-mass-lookup` |
-| Extension readiness, preparation, and release | `$release-wappalyzer-extension` |
-| Nuxt 2 / Vuetify 2 frontend implementation | `$wappalyzer-frontend` |
-| Crisp conversation inspection | `$inspect-crisp-conversation` |
+| Technology research, definition changes, metadata, icons, and detection validation | `add-wappalyzer-technology` |
+| Detection issue intake, classification, implementation, PRs, labels, comments, and closure | `handle-wappalyzer-detection-issues` |
+| Workspace, public site and shared UI | `wappalyzer-v5-frontend` |
+| v5 operations and deployment | `wappalyzer-v5-operations` |
+| Legacy dependency propagation and v4 API/frontend deployment | `deploy-wappalyzer` |
+| Mass-lookup status, operation, repair, and troubleshooting | `operate-wappalyzer-mass-lookup` |
+| Extension readiness, preparation, and release | `release-wappalyzer-extension` |
+| Crisp conversation inspection | `inspect-crisp-conversation` |
 
 - Path invariants live in `scopes/<path>/AGENTS.md`. The local `runbooks/` cover legacy workflows. Use `v5/docs/cutover-playbook.md` and the owning v5 service for current operations. Verify mutable facts before use.
 - A skill owns its workflow. Do not restate its detailed procedure in an `AGENTS.md` file.

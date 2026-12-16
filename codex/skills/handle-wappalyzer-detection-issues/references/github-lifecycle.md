@@ -8,7 +8,7 @@ In `pr-only` mode use only the repository, branch, commit and PR sections. Refer
 - Work in `$HOME/Projects/wappalyzer/extension` for definition changes.
 - Do not assume its current `origin` is the issue repository. Inspect remotes and add or use the correct remote when necessary.
 - Start from a clean, current target default branch; in this workspace it is normally `master`.
-- Create a fresh `codex/...` branch for each accepted issue.
+- Create a fresh `<tool>/...` branch (such as `codex/...`, `claude/...`, or `antigravity/...`) for each accepted issue.
 - Never combine accepted issues. Use one issue, branch, commit, and PR, even when changes are adjacent or touch the same JSON file.
 - In backlog mode, finish the PR, label, comment, and closure for the current issue before starting another.
 
@@ -32,10 +32,10 @@ The PR body must include:
 - the fingerprint and metadata rationale
 - meaningful issue-stub suggestions that were rejected or omitted, with reasons
 
-End every PR body, PR comment, and issue comment posted under the user's account with this exact final line:
+End every PR body, PR comment, and issue comment posted under the user's account with this exact final line matching the tool running the task (`— Codex`, `— Claude`, or `— Antigravity`):
 
 ```text
-— Codex
+— <Tool>
 ```
 
 Prefer `--body-file` or a safely quoted here-document over inline shell strings. Keep the main resolution note concise and project-facing; put any reporter-facing explanation in a `Customer note:` section (see below).
@@ -58,7 +58,7 @@ Every handled in-scope issue is commented on, given the most accurate label, and
 
 ### Customer note
 
-When closing a form-submitted issue, the contributor email webhook extracts an optional `Customer note:` section from the closing maintainer comment (stopping before `— Codex`) and includes it in the customer's email:
+When closing a form-submitted issue, the contributor email webhook extracts an optional `Customer note:` section from the closing maintainer comment (stopping before the leading `—` signature line) and includes it in the customer's email:
 
 ```text
 Customer note:
@@ -67,7 +67,7 @@ Please reply with two or three live public websites using Example Tool and any v
 
 - **Required** when closing as `More info needed`: state clearly what specific information or live URLs are missing so the customer can reply directly to the email.
 - **Recommended** when closing as `Not eligible`, `Won't fix`, or `Works as intended` (or whenever a brief plain-English explanation helps the customer understand the decision).
-- Write plain, helpful text with no internal jargon, no private GitHub/PR links, and no signature; keep `— Codex` as the final line after the note.
+- Write plain, helpful text with no internal jargon, no private GitHub/PR links, and no signature; keep the tool signature (`— Codex`, `— Claude`, or `— Antigravity`) as the final line after the note.
 - Post the comment and apply the label **before** closing the issue so the `closed` webhook captures both the final label and the customer note.
 
 Outside-scope issues and issues belonging to another repository or subsystem remain untouched: do not comment, label, or close them.

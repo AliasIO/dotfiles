@@ -17,4 +17,4 @@
 - Any controls should be plain, precise, and small: text links, simple icon buttons, or minimal bordered controls.
 - Mobile layouts should preserve image impact first, then navigation, then metadata.
 
-Follow `docs/portfolio-layout-contract.md`. For layout changes read the Studio layout editor guidance in `~/Projects/dotfiles/codex/projects/iso100/scopes/apps/studio/AGENTS.md` and update previews and preset diagrams together. Regenerate and verify the sample after renderer behavior changes. Use `$iso100-gear-artwork` for model drawings, dated draft manifests and approved promotions.
+Follow `docs/portfolio-layout-contract.md`. For layout changes read the Studio layout editor guidance in `~/Projects/dotfiles/codex/projects/iso100/scopes/apps/studio/AGENTS.md` and update previews and preset diagrams together. Regenerate and verify the sample after renderer behavior changes. Use `iso100-gear-artwork` for model drawings, dated draft manifests and approved promotions.

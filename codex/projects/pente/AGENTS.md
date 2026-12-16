@@ -1,6 +1,6 @@
 # Project Instructions
 
-Use `$pente-ai` for advanced single-player diagnosis, tuning and regression tests. Identify a reported game before relaunching.
+Use `pente-ai` for advanced single-player diagnosis, tuning and regression tests. Identify a reported game before relaunching.
 
 ## Simulator Workflow
 

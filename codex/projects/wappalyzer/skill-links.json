@@ -6,7 +6,6 @@
     "inspect-crisp-conversation",
     "add-wappalyzer-technology",
     "handle-wappalyzer-detection-issues",
-    "wappalyzer-frontend",
     "deploy-wappalyzer",
     "operate-wappalyzer-mass-lookup",
     "release-wappalyzer-extension",
@@ -17,6 +16,7 @@
     "action-crisp-conversation",
     "action-wappalyzer-issues",
     "github-wappalyzer-issues",
-    "mass-lookup-wappalyzer"
+    "mass-lookup-wappalyzer",
+    "wappalyzer-frontend"
   ]
 }

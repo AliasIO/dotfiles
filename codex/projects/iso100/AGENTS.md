@@ -49,7 +49,7 @@ Keep public portfolios neutral, image-led and free of ISO100 chrome. Only free p
 ## Web Workflow
 
 - For `PhosphorIcon` changes verify the corresponding `ph-` symbol in each affected app's `public/assets/phosphor-icons.svg`. Audit component usages against the sprite before build or deployment. Missing symbols can fail silently.
-- Mark new shared-account resources as ISO100-owned. Use `$iso100-gear-artwork` for calibrated gear drawings, draft manifests and promotions.
+- Mark new shared-account resources as ISO100-owned. Use `iso100-gear-artwork` for calibrated gear drawings, draft manifests and promotions.
 - Build the marketing app with `npm run build:marketing` and the Studio app with `npm run build:studio`.
 - Root `npm run build` runs the design-system registry check and TypeScript validation; it does not build either Nuxt app.
 - Regenerate and verify the public renderer sample with `npm --prefix packages/portfolio-renderer run generate:sample` and `npm --prefix packages/portfolio-renderer run verify:sample` when renderer behavior changes.
@@ -58,7 +58,7 @@ Keep public portfolios neutral, image-led and free of ISO100 chrome. Only free p
 
 ## DNS And Deploy Checks
 
-Use `$iso100-deployment` for approved releases, verification, rollback planning and required local cleanup. See `docs/deployment-cleanup.md` for retention and restoration. Preserve live and rollback packages, private evidence and the recovery store.
+Use `iso100-deployment` for approved releases, verification, rollback planning and required local cleanup. See `docs/deployment-cleanup.md` for retention and restoration. Preserve live and rollback packages, private evidence and the recovery store.
 
 - Do not deploy, republish, invalidate production caches, or otherwise mutate live ISO100 infrastructure unless the user explicitly asks for that action in the current request. Prior deploy approval from earlier turns does not carry forward. If the user asks to implement or fix something without saying to deploy, stop after local verification, commit, and push.
 - Permission to deploy code, infrastructure, or static applications never authorizes republishing existing customer portfolios. Do not trigger customer publishes, no-op saves followed by publishes, support act-as publishes, bulk republishing, or publish rollbacks unless the user separately and explicitly requests that exact customer-portfolio action in the current request. Do not use a customer publish as deployment verification. When renderer changes require republishing to affect existing sites, deploy the code only, report that existing portfolio HTML remains unchanged, and ask for separate authorization before republishing any customer portfolio.

@@ -20,6 +20,6 @@
 - Custom Batch job definitions require both execution and task roles. Do not deregister families still referenced by stage configuration.
 - EventBridge completion rules must scope both job family and terminal states; avoid broad Batch fan-out.
 - Public/product empty-result refreshes queue only when the exact hostname has never been attempted or its attempt is older than the configured recrawl window; the short `crawlActive` lease is only duplicate suppression.
-- Use `./run` and `$deploy-wappalyzer` for propagation and deployment. An image push is not an ECS service rollout, and a layer version change is not active until consuming services are redeployed.
+- Use `./run` and `deploy-wappalyzer` for propagation and deployment. An image push is not an ECS service rollout, and a layer version change is not active until consuming services are redeployed.
 - Never deploy `v2` or a stage sharing live resources without explicit current-task permission.
 - Read the matching project runbook before service work: `auth-and-billing.md`, `crawler-and-lookup.md`, `ping-compaction.md`, `data-and-batch.md`, `integrations-and-email.md`, or `live-infrastructure.md`. Discover mutable IDs and modes at execution time.

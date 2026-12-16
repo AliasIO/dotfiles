@@ -1,6 +1,6 @@
 # Frontend Instructions
 
-- `v4/frontend/` is canonical for the Nuxt 2 / Vuetify 2 website. Use `$wappalyzer-frontend` for implementation conventions and `$deploy-wappalyzer` only for an explicitly requested rollout.
+- `v4/frontend/` is canonical for the legacy Nuxt 2 / Vuetify 2 website. Use `deploy-wappalyzer` only for an explicitly requested rollout.
 - Keep dynamic result pages under `/websites/*`, non-root `/lookup/*`, and `/verify/*` noindexed and out of submitted sitemaps.
 - Keep sitemap routes aligned with `v4/frontend/static/robots.txt`; blocked subtrees must not reappear in sitemaps.
 - Account for SSR and client hydration. Functions serialized into Nuxt module configuration must be self-contained and cannot rely on top-level closures.
