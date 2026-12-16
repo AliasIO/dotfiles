@@ -1,6 +1,6 @@
 # Global instructions
 
-Maintain this file in `~/Projects/dotfiles/codex/AGENTS.md`. The discovery link is `~/.codex/AGENTS.md`. Edit canonical project guidance in `~/Projects/dotfiles/codex/projects/<project>/`. Follow the owning project's root and nearest scoped instructions, including in worktrees where local links may be absent. Project-specific exceptions take precedence over these defaults.
+Maintain this file in `~/Projects/dotfiles/codex/AGENTS.md`. Discovery links are `~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, and `~/.gemini/config/plugins/dotfiles/rules/AGENTS.md`. Edit canonical project guidance in `~/Projects/dotfiles/codex/projects/<project>/`. Follow the owning project's root and nearest scoped instructions, including in worktrees where local links may be absent. Project-specific exceptions take precedence over these defaults.
 
 ## Scope
 
@@ -11,9 +11,11 @@ Maintain this file in `~/Projects/dotfiles/codex/AGENTS.md`. The discovery link 
 
 ## Git delivery
 
-Inspect the checkout first. Use the current checkout on an acceptable base. Isolate unrelated edits, concurrent work or disruptive validation in a temporary worktree when needed and allowed by the project. Preserve unrelated work throughout.
+Inspect the checkout first. Use the current checkout when clean on an acceptable base. Isolate concurrent work, unrelated edits or disruptive validation in a temporary worktree when needed and allowed by the project. Preserve unrelated work throughout and never touch another session's worktree or dirty files.
 
-For completed implementations, validate and inspect the staged diff, commit only task-owned changes and push directly to the current upstream unless the user or project specifies otherwise. Verify the remote branch contains the commit. Avoid PRs and task branches by default. Never force-push. Integrate isolated work into the original delivery branch and clean up temporary worktrees only after safe transfer, publication or explicit discard. If a push requires additional authority, retain the commit and report it.
+For completed implementations, validate and inspect the staged diff, commit only task-owned changes and push directly to the current upstream unless the user or project specifies otherwise. From a temporary worktree, avoid modifying the shared checkout: fetch, rebase onto `origin/<upstream>` (stop and report on conflicts; re-run affected validation if the base moved) and push directly with `git push origin HEAD:<upstream>`. Verify the remote branch contains the commit, then remove only your own temporary worktree and temporary branch. Avoid PRs and task branches by default. Never force-push. If a push requires additional authority, retain the commit and report it.
+
+Keep Git delivery separate from live deployment and never run concurrent deployments. End every completed coding task with a brief delivery status line covering the pushed commit and remote branch (or why retained), worktree cleanup status, and whether live deployment is done or pending.
 
 ## Local web checks
 

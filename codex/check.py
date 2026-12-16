@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit the local Codex installation without fetching, installing or writing."""
+"""Audit the local agent installations (Codex, Claude Code, Antigravity) without fetching, installing or writing."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -18,6 +18,8 @@ import quick_validate as validator
 
 HOME = Path.home()
 CODEX = HOME / '.codex'
+CLAUDE = HOME / '.claude'
+AGY_PLUGIN = HOME / '.gemini/config/plugins/dotfiles'
 PROJECTS = HOME / 'Projects'
 WAPP = PROJECTS / 'wappalyzer'
 MANAGER = ROOT / 'projects/wappalyzer/scripts'
@@ -48,6 +50,13 @@ def check_link(link, source):
 
 def check_links():
     check_link(CODEX / 'AGENTS.md', ROOT / 'AGENTS.md')
+    check_link(CLAUDE / 'CLAUDE.md', ROOT / 'AGENTS.md')
+    plugin_manifest = AGY_PLUGIN / 'plugin.json'
+    require(plugin_manifest.is_file(), f'Missing {plugin_manifest}')
+    if plugin_manifest.is_file():
+        json.loads(plugin_manifest.read_text())
+    check_link(AGY_PLUGIN / 'rules/AGENTS.md', ROOT / 'AGENTS.md')
+    check_link(AGY_PLUGIN / 'skills', ROOT / 'skills')
     for src in (ROOT / 'projects').glob('*/AGENTS.md'):
         check_link(PROJECTS / src.parent.name / 'AGENTS.md', src)
     scopes = set()
@@ -61,6 +70,7 @@ def check_links():
         if folder.is_dir():
             require((folder / 'SKILL.md').is_file(), f'Missing skill entrypoint in {folder}')
             check_link(CODEX / 'skills' / folder.name, folder)
+            check_link(CLAUDE / 'skills' / folder.name, folder)
 
 
 def check_metadata(entry):
