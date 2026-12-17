@@ -27,7 +27,7 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 4. Capture each site in a real browser with a short post-load observation window. Raw HTTP evidence may support the analysis but cannot replace browser evidence for a detection change.
 5. Compare captures, separate first-party host signals from third-party product signals, and select the narrowest repeatable evidence. Prefer complementary rules and a realistic path to confidence `100`.
 6. In Implement mode, edit the canonical definition/icon files in `extension/`. Omit uncertain metadata rather than guessing.
-7. Run schema validation, then re-run behavioral checks on every positive and control. Schema validation is necessary but is not a behavioral retest.
+7. Rerun the edited definition on every live positive and control, then run the existing `yarn validate` suite. For routine technology additions, including those with version detection, use these checks without adding technology-specific tests or fixtures.
 8. Report evidence, chosen fingerprints, controls, omissions, and uncertainty. If browser capture is unavailable or evidence remains ambiguous, stop without shipping a weak rule.
 
 ## Evidence baseline
@@ -46,7 +46,7 @@ description: Research, validate, add, or update Wappalyzer browser-extension tec
 - When changing relevant identity, metadata or detection rules, reassess the existing record and update its definition hash only after checking the affected conclusions. Preserve original evidence dates for reused research.
 - Use the existing CPE dictionary audit for mapping proposals. Review-only work assesses existing version support without adding detection behavior.
 - For every new or modified technology, check publisher release semantics and record the outcome under `version.research` as described in the register README. Reopen research when definitions or publisher signals change, a capture proves unreliable or an engine limitation is resolved. Record missing evidence and revisit conditions.
-- For version changes, compare identical public observations before and after through the indexed resolver and applicable browser and CLI paths. Require two independent positives per method, an unrelated control, multiple releases where available and compact regression tests for missing, misleading and conflicting values. Preserve product identification. Mark limited distribution support explicitly and leave unknown installed releases unlabelled.
+- For version changes, compare identical public observations before and after through the indexed resolver and applicable browser and CLI paths. Use two independent positives per method, an unrelated control and multiple releases where available. Check missing, misleading and conflicting values. When correcting an existing version rule, cover the regression with a focused test. Preserve product identification. Mark limited distribution support explicitly and leave unknown installed releases unlabelled.
 - Run the review tests and `yarn validate`. Refresh external version reports with `bin/version-reviews.js` for cohort work. Keep raw observations outside Git.
 - During manual quarterly dictionary reconciliation, revisit changed mappings and unresolved cases whose recorded conditions are met. This does not authorize creating a schedule.
 
