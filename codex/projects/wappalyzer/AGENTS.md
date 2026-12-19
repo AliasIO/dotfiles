@@ -40,6 +40,8 @@ Extension and CLI upstream pushes can automatically publish validated pins and g
 
 ## Authority
 
+- Route all automated Codex writes to `wappalyzer/wappalyzer` through the `handle-wappalyzer-detection-issues` bot helper as `wappalyzer-contributions[bot]`. Keep the `— Codex` signature. Stop if unavailable, with no personal fallback.
+
 Use the global scope and Git rules. In legacy skills, “Operate” means explicit authority for the requested live action. Routine implementation includes required dependency propagation, without PRs, issue mutations or releases. An issue URL alone requests inspection. Opening a PR alone does not authorize issue comments, labels or closure. A request to action a detection issue or process the backlog selects the corresponding issue lifecycle.
 
 - Never deploy `v2`, or deploy a non-production stack capable of mutating a shared live resource, without explicit permission in the current task. Cognito-trigger services attached to the shared user pool are production-impacting at every stage.

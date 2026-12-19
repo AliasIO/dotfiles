@@ -2,6 +2,25 @@
 
 In `pr-only` mode use only the repository, branch, commit and PR sections. Reference the issue without automatic closing keywords and stop after verifying the PR. The complete lifecycle applies only to `publish-one` or `backlog`. Those modes require an explicit user request for GitHub publication or backlog processing.
 
+## Codex identity for wappalyzer/wappalyzer
+
+Use only the following helper for automated publication, including updates to existing work. Run from the task checkout. Stop on failure without falling back to personal credentials, SSH, plain gh or a connector. Verify remote results before retrying an interrupted operation. The helper requests a short-lived, single-repository installation token using the wappalyzer AWS profile and revokes it after use. Never print credentials.
+
+```sh
+bot="$HOME/Projects/dotfiles/codex/skills/handle-wappalyzer-detection-issues/scripts/bot.mjs"
+node "$bot" check
+# After validation and staging only the intended files
+node "$bot" commit "$subject"
+node "$bot" push "$branch"
+node "$bot" pr "$branch" "$subject" "$pr_body_file"
+# Only for authorized issue handling
+node "$bot" comment "$number" "$comment_file"
+node "$bot" label "$number" "$label"
+node "$bot" close "$number"
+```
+
+Use comment for PR conversations too. The helper appends the Codex signature when absent. Confirm the PR and comments show wappalyzer-contributions[bot] and the signature. For unsupported writes, stop and report the missing operation.
+
 ## Repository and branch
 
 - Use the same GitHub repository for the issue, branch publication, PR, labels, comments, and closure.
@@ -32,7 +51,7 @@ The PR body must include:
 - the fingerprint and metadata rationale
 - meaningful issue-stub suggestions that were rejected or omitted, with reasons
 
-End every PR body, PR comment, and issue comment posted under the user's account with this exact final line matching the tool running the task (`— Codex`, `— Claude`, or `— Antigravity`):
+End every PR body, PR comment, and issue comment with this exact final line matching the tool running the task (`— Codex`, `— Claude`, or `— Antigravity`):
 
 ```text
 — <Tool>

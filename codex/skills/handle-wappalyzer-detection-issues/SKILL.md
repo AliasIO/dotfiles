@@ -7,6 +7,8 @@ description: "Inspect, implement, publish, or batch-process GitHub issues about 
 
 Handle GitHub intake around browser-extension technology definitions without duplicating the detection-authoring rules owned by `add-wappalyzer-technology`.
 
+For Codex automated writes to `wappalyzer/wappalyzer`, always use the bot helper in [github-lifecycle.md](./references/github-lifecycle.md), including commits and pushes. Never fall back to a personal account. Keep the final `— Codex` signature.
+
 ## Select a mode
 
 Choose the least-authorized mode supported by the user's request:
