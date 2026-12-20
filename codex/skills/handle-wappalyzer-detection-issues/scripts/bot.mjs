@@ -109,7 +109,7 @@ const api = (path, method, body) =>
 try {
   if (action === 'check' || action === 'push') {
     const branch = action === 'check' ? 'codex/auth-check' : target
-    assert(/^codex\/[a-zA-Z0-9._/-]+$/.test(branch))
+    assert(branch === 'master' || /^codex\/[a-zA-Z0-9._/-]+$/.test(branch))
     if (action === 'push')
       assert.equal(git('log', '-1', '--format=%ae %ce'), email + ' ' + email)
     const url = 'https://github.com/' + repo + '.git'
