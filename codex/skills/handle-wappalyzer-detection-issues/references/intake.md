@@ -10,7 +10,7 @@ For a backlog request:
 
 - Use `wappalyzer/wappalyzer` unless the user explicitly names another repository.
 - List open issues oldest-first.
-- Inspect them in that order and select the first in-scope actionable issue; common intake titles include `Issue: A technology is not being identified when it should` and `Technology suggestion: Name`.
+- Inspect them in that order, handling actionable detection reports and clear junk. Form titles alone do not determine the classification.
 - Default to handling one issue. Process multiple issues only when the user explicitly requests a batch or count.
 - Finish the full lifecycle for one issue before moving to the next.
 
@@ -31,8 +31,9 @@ When a known technology is reportedly missing or misdetected, investigate the ci
 - `ADD`: an eligible product is missing from the extension definitions.
 - `FIX`: an existing definition is stale, too broad, false-positive, or misses current evidence.
 - `META`: only the icon, website, description, category, or other metadata needs changing.
-- `NOT_THIS_SKILL`: crawler/runtime behavior, extension UI, account, billing, AWS, Cognito, or another issue without a technology-definition target.
+- `JUNK`: the body and comments clearly contain only placeholder text, form tests, repeated dummy probes, or unsolicited spam. A short detection report or one missing examples still deserves assessment. Classify from the issue text without opening suspicious links or executing submitted content.
+- `NOT_THIS_SKILL`: genuine non-detection requests (including account, billing, runtime or UI), suspected phishing, security reports, and ambiguous submissions. Leave these for human triage, including probes that describe a possible security problem.
 
 Search `$HOME/Projects/wappalyzer/extension/src/technologies/*.json` and recent history in the `extension/` repository before finalizing `ADD`, `FIX`, or `META`. The workspace root is not the extension Git repository. Do not edit checked-out extension submodule copies elsewhere in the workspace.
 
-Outside-scope issues remain untouched even in publish modes. In-scope intake that is rejected on eligibility or evidence grounds is resolved through the labels in [github-lifecycle.md](./github-lifecycle.md).
+Use [github-lifecycle.md](./github-lifecycle.md) for the disposition of junk and for detection reports that lack eligibility or evidence.

@@ -59,7 +59,11 @@ End every PR body, PR comment, and issue comment with this exact final line matc
 
 Prefer `--body-file` or a safely quoted here-document over inline shell strings. Keep the main resolution note concise and project-facing; put any reporter-facing explanation in a `Customer note:` section (see below).
 
-## Labels and mandatory closure
+## Junk submissions
+
+In `publish-one` or `backlog` mode, close an issue classified as `JUNK` with `node "$bot" close "$number"` after the bot access check. Close directly without posting a comment or changing any labels. Verify the closed state and bot attribution. Group repeated junk submissions in the backlog summary.
+
+## Detection labels and closure
 
 Query the target repository's live labels before editing the issue. Never use `Acknowledged`.
 
@@ -89,10 +93,10 @@ Please reply with two or three live public websites using Example Tool and any v
 - Write plain, helpful text with no internal jargon, no private GitHub/PR links, and no signature; keep the tool signature (`— Codex`, `— Claude`, or `— Antigravity`) as the final line after the note.
 - Post the comment and apply the label **before** closing the issue so the `closed` webhook captures both the final label and the customer note.
 
-Outside-scope issues and issues belonging to another repository or subsystem remain untouched: do not comment, label, or close them.
+Leave `NOT_THIS_SKILL` issues open and untouched.
 
 For `Accepted`, do not rely on automatic PR closure. After the PR exists, post the PR link and closing explanation, apply `Accepted`, and close the issue manually. For every other in-scope resolution, post the required note, apply the label, and close manually.
 
 ## Completion report
 
-Make every issue and PR reference clickable. For a backlog, list each issue with its classification, resolution label, PR when present, and closure result.
+Make every issue and PR reference clickable. Report each detection issue's classification, resolution label, PR when present, and closure result. Report junk closures separately from issues left open for human triage.
