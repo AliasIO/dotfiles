@@ -563,7 +563,7 @@ class Publication(unittest.TestCase):
         ):
             self.assertEqual(publication.recent(), {10: "a" * 24})
 
-    def test_publication_dry_run_daily_cap_and_timeout(self):
+    def test_publication_dry_run_uncapped_and_timeout(self):
         ledger = {}
         with (
             TemporaryDirectory() as temp,
@@ -582,10 +582,6 @@ class Publication(unittest.TestCase):
             self.assertIn("title", submit(False))
             bot.assert_not_called()
             recent.return_value = {i: str(i) for i in range(5)}
-            with self.assertRaisesRegex(RuntimeError, "daily limit"):
-                submit()
-            self.assertEqual(ledger, {})
-            recent.return_value = {}
             bot.side_effect = ["ok", TimeoutError(), "ok"]
             with self.assertRaises(TimeoutError):
                 submit()

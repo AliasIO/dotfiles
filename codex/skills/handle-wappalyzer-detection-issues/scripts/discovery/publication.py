@@ -16,7 +16,6 @@ from .screen import SHARED, issue_key
 from .storage import EXTENSION, HOME, save
 
 BOT = Path(__file__).resolve().parents[1] / "bot.mjs"
-LIMIT = 5
 MARKER = "wappalyzer-catalog-v1-"
 AUTHOR = "wappalyzer-contributions"
 ISSUE_URL = f"https://github.com/{gh.REPO}/issues/"
@@ -188,13 +187,6 @@ def publish(key, lead, review, ledger, sha, apply):
     ):
         raise RuntimeError("A prior submission exists. Reconcile it before retrying.")
     day = today().isoformat()
-    recorded = [
-        k
-        for k, row in ledger.items()
-        if row.get("day") == day and row["state"] in ("pending", "filed")
-    ]
-    if len(remote) + sum(digest(k) not in remote.values() for k in recorded) >= LIMIT:
-        raise RuntimeError("Melbourne daily limit reached")
     receipt = {
         "state": "pending",
         "fingerprint": lead["fingerprint"],

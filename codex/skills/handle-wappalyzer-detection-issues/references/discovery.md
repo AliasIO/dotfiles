@@ -70,6 +70,6 @@ python3 -B "$scripts/discover.py" publish "$review_file"
 python3 -B "$scripts/discover.py" publish "$review_file" --apply
 ```
 
-File at most five distinct leads per Melbourne day across both tracks. Fewer are fine. Review the returned URL, author, source, body and final `— Codex`. Do not label or close a lead at creation. Leave it for the next normal intake pass. A lead does not authorize merging, deployment or release.
+File every independently qualified, distinct lead across both tracks. There is no daily cap. Review the returned URL, author, source, body and final `— Codex`. Do not label or close a lead at creation. Leave it for the next normal intake pass. A lead does not authorize merging, deployment or release.
 
 If publication is interrupted, stop. Check the private pending receipt and read GitHub directly, including closed issues. Use `python3 -B "$scripts/discover.py" reconcile "$product" "$number"` to verify the marker, title, actor and signed body against the recorded attempt. This only records the confirmed result locally. Never blindly repeat a POST or use another identity. Report the exact unresolved item. Report the scan scope, changes, suppressions, holds, failures and clickable issue links without customer data.
