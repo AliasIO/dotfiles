@@ -184,16 +184,137 @@ class Discovery(unittest.TestCase):
             "number": 1,
         }
         pr = {"title": "Add Test-Product", "updatedAt": "2026-10-02", "number": 2}
+        for row in (issue, pr):
+            row.update(body="", comments=page([]))
         pages = [
             {"repository": {"issues": page([issue])}},
             {"repository": {"pullRequests": page([pr])}},
         ]
         with patch.object(github, "graphql", side_effect=pages + pages):
-            first = history.refresh({})
-            second = history.refresh(first)
+            first = history.refresh({}, {}, "2026-W52")
+            second = history.refresh(first, {}, "2026-W52")
         self.assertEqual(first, second)
         self.assertNotIn("Test", json.dumps(first))
         self.assertEqual(history.index(second)[history.digest("testproduct")], [1, 2])
+
+    def test_name_boundaries_punctuation_and_vendor_domains(self):
+        match = history.Mentions(
+            {"testproduct": ["vendor.example"], "cplusplustool": [], "ação": []}
+        )
+        self.assertEqual(
+            match.find("Test-Product e AÇÃO"),
+            {history.digest("testproduct"), history.digest("ação")},
+        )
+        self.assertEqual(
+            match.find("Loaded cdn.eu.vendor.example/foo and C++ Tool."),
+            {history.digest("testproduct"), history.digest("cplusplustool")},
+        )
+        self.assertFalse(match.find("NotTest-Product or anti-vendor.example"))
+        self.assertEqual(
+            match.find("a." * 25000 + " vendor.example"),
+            {history.digest("testproduct")},
+        )
+
+    def test_all_comment_pages_merge_with_titles_without_retaining_text(self):
+        issue = {
+            "number": 9,
+            "updatedAt": "2026-12-01",
+            "title": "Add Test Product",
+            "body": "Confidential data. Test Product is a widget.",
+            "comments": {**page([{"body": "Unrelated note"}], True), "totalCount": 2},
+        }
+        last = page([{"body": "See sub.vendor.example"}])
+        responses = [
+            {"repository": {"issues": page([issue])}},
+            {"repository": {"issueOrPullRequest": {"comments": last}}},
+            {"repository": {"pullRequests": page([])}},
+        ]
+        topics = {"testproduct": [], "widgetx": ["vendor.example"]}
+        with patch.object(github, "graphql", side_effect=responses) as fetch:
+            archive = history.refresh({}, topics, "2026-W52")
+        self.assertEqual(fetch.call_args_list[1].kwargs["after"], "next")
+        self.assertEqual(archive["issues"]["comments"], {"9": 2})
+        self.assertEqual(history.index(archive)[history.digest("widgetx")], [9])
+        self.assertEqual(history.index(archive)[history.digest("testproduct")], [9])
+        for raw in (
+            "Confidential",
+            "sub.vendor.example",
+            "Test Product",
+            "Unrelated note",
+            "widgetx",
+        ):
+            self.assertNotIn(raw, json.dumps(archive))
+        # An edit removes a mention. Do not accumulate stale matches or mutate the old index.
+        updated = dict(issue, updatedAt="2026-12-02", comments=page([]), body="Edited")
+        with patch.object(
+            github,
+            "graphql",
+            side_effect=[
+                {"repository": {"issues": page([updated])}},
+                {"repository": {"pullRequests": page([])}},
+            ],
+        ):
+            changed = history.refresh(archive, topics, "2026-W52")
+        self.assertNotIn(history.digest("widgetx"), history.index(changed))
+        self.assertEqual(changed["issues"]["comments"], {})
+        self.assertEqual(history.index(archive)[history.digest("widgetx")], [9])
+
+    def test_incomplete_discussion_stops_indexing(self):
+        row = {"number": 2, "body": "", "comments": {**page([]), "totalCount": 1}}
+        with self.assertRaisesRegex(RuntimeError, "Incomplete discussion"):
+            history.discussion(row, history.Mentions({}))
+        row["comments"] = page([], True)
+        with (
+            patch.object(
+                github,
+                "graphql",
+                return_value={
+                    "repository": {"issueOrPullRequest": {"comments": page([], True)}}
+                },
+            ),
+            self.assertRaisesRegex(RuntimeError, "pagination stalled"),
+        ):
+            history.discussion(row, history.Mentions({}))
+
+    def test_weekly_backfill_of_old_mentions_for_new_products(self):
+        base = {
+            "updatedAt": "2026-12-14",
+            "number": 10,
+            "title": "Changed",
+            "body": "",
+            "comments": page([]),
+        }
+        older = dict(base, number=2, updatedAt="2025-11-09", body="New Tool")
+        responses = [
+            {"repository": {"issues": page([base, older])}},
+            {"repository": {"pullRequests": page([])}},
+        ]
+        topics = {"newtool": []}
+        with patch.object(github, "graphql", side_effect=responses * 4):
+            first = history.refresh({}, {}, "2026-W51")
+            daily = history.refresh(first, topics, "2026-W51")
+            self.assertNotIn(history.digest("newtool"), history.index(daily))
+            weekly = history.refresh(daily, topics, "2026-W52")
+            self.assertEqual(history.index(weekly)[history.digest("newtool")], [2])
+            self.assertEqual(weekly, history.refresh(weekly, topics, "2026-W52"))
+
+    def test_same_matches_can_be_screened_again_after_a_ticket_change(self):
+        refs = {"a": {**REF, "changes": [ROW, {**ROW, "host": "github.com"}]}}
+        candidates = screen.candidates(refs, {})
+        self.assertEqual(candidates.topics(), {"testproduct": ["product.example"]})
+        archive = {
+            "issues": {
+                "items": {"4": []},
+                "mentions": {"4": [history.digest("testproduct")]},
+            }
+        }
+        related, counts = screen.queue(candidates, RESEARCH, archive, set(), {})
+        self.assertEqual(counts, {"source_rows": 2, "related": 1})
+        self.assertEqual(related["testproduct"]["checks"]["tickets"], [4])
+        fresh, counts = screen.queue(candidates, RESEARCH, {}, set(), {})
+        self.assertEqual(counts, {"source_rows": 2, "review": 1})
+        self.assertEqual(fresh["testproduct"]["status"], "review")
+        self.assertEqual(related["testproduct"]["status"], "related")
 
     def test_catalog_only_discard_metadata_and_preserve_fix(self):
         a = catalog.products(
@@ -280,7 +401,9 @@ class Discovery(unittest.TestCase):
             "b": {**REF, "repo": "a/c", "name": "pull/5", "changes": [ROW]},
         }
         titles = {"issues": {"items": {"42": history.title_keys("Add Test-Product")}}}
-        records, stats = screen.queue(refs, {}, RESEARCH, titles, set(), {})
+        records, stats = screen.queue(
+            screen.candidates(refs, {}), RESEARCH, titles, set(), {}
+        )
         self.assertEqual(len(records), 1)
         self.assertEqual(stats["source_rows"], 2)
         lead = records["testproduct"]
@@ -288,11 +411,13 @@ class Discovery(unittest.TestCase):
         self.assertEqual(lead["checks"]["tickets"], [42])
         self.assertEqual(lead["status"], "related")
         same = {"Test Product": {"host": "product.example", "fields": {"js": ["new"]}}}
-        self.assertEqual(screen.queue(refs, same, RESEARCH, {}, set(), {})[0], {})
+        self.assertEqual(
+            screen.queue(screen.candidates(refs, same), RESEARCH, {}, set(), {})[0], {}
+        )
         older = {"Earlier": {"host": "product.example", "fields": {}}}
-        data = screen.queue(refs, older, RESEARCH, {}, {"testproduct"}, {})[0][
-            "testproduct"
-        ]
+        data = screen.queue(
+            screen.candidates(refs, older), RESEARCH, {}, {"testproduct"}, {}
+        )[0]["testproduct"]
         self.assertEqual(data["checks"]["sameHost"], ["Earlier"])
         self.assertTrue(data["checks"]["deleted"])
 
@@ -302,7 +427,9 @@ class Discovery(unittest.TestCase):
             "names": {"testproduct": {"name": "Test Product", "decision": "Held"}},
             "hosts": {},
         }
-        lead = screen.queue(refs, {}, research, {}, set(), {})[0]["testproduct"]
+        lead = screen.queue(screen.candidates(refs, {}), research, {}, set(), {})[0][
+            "testproduct"
+        ]
         self.assertEqual(lead["status"], "related")
         ledger = {
             "testproduct": {
@@ -312,23 +439,23 @@ class Discovery(unittest.TestCase):
             }
         }
         self.assertEqual(
-            screen.queue(refs, {}, research, {}, set(), ledger)[0]["testproduct"][
-                "status"
-            ],
+            screen.queue(screen.candidates(refs, {}), research, {}, set(), ledger)[0][
+                "testproduct"
+            ]["status"],
             "held",
         )
         refs["a"]["changes"] = [{**ROW, "signals": {"meta": ["different"]}}]
         self.assertEqual(
-            screen.queue(refs, {}, research, {}, set(), ledger)[0]["testproduct"][
-                "status"
-            ],
+            screen.queue(screen.candidates(refs, {}), research, {}, set(), ledger)[0][
+                "testproduct"
+            ]["status"],
             "related",
         )
 
     def test_same_vendor_check_and_new_fix_after_addition(self):
         second = {**ROW, "name": "Test Platform"}
         refs = {"x": {**REF, "changes": [ROW, second]}}
-        leads, _ = screen.queue(refs, {}, RESEARCH, {}, set(), {})
+        leads, _ = screen.queue(screen.candidates(refs, {}), RESEARCH, {}, set(), {})
         self.assertEqual(leads["testproduct"]["checks"]["sameHost"], ["Test Platform"])
         original = leads["testproduct"]
         ledger = {
@@ -341,15 +468,15 @@ class Discovery(unittest.TestCase):
         }
         current = {"Test Product": {"host": "product.example", "fields": {}}}
         self.assertEqual(
-            screen.queue(refs, current, RESEARCH, {}, set(), ledger)[0]["testproduct"][
-                "status"
-            ],
+            screen.queue(screen.candidates(refs, current), RESEARCH, {}, set(), ledger)[
+                0
+            ]["testproduct"]["status"],
             "filed",
         )
         refs["x"]["changes"] = [{**ROW, "signals": {"headers": ["extra"]}}]
-        revived = screen.queue(refs, current, RESEARCH, {}, set(), ledger)[0][
-            "testproduct"
-        ]
+        revived = screen.queue(
+            screen.candidates(refs, current), RESEARCH, {}, set(), ledger
+        )[0]["testproduct"]
         self.assertEqual(revived["track"], "FIX")
         self.assertEqual(revived["status"], "related")
         self.assertEqual(revived["checks"]["tickets"], [32])

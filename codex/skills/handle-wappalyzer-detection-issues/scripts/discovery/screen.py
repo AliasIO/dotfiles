@@ -6,6 +6,7 @@ import re
 import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 from . import catalog, changes, history
 from .history import digest, normalize
@@ -103,12 +104,22 @@ def fresh(signals, existing):
     return result
 
 
-def queue(refs, canonical, research, titles, deleted, ledger):
+class Candidates(NamedTuple):
+    products: dict
+    sites: dict
+    counts: Counter
+
+    def topics(self):
+        return {
+            key: sorted(lead["hosts"] - SHARED) for key, lead in self.products.items()
+        }
+
+
+def candidates(refs, canonical):
     current = {normalize(name): name for name in canonical}
     sites = defaultdict(set)
     for name, item in canonical.items():
         sites[item["host"]].add(name)
-    index = history.index(titles)
     grouped, stats = {}, Counter()
     for key in sorted(refs):
         ref = refs[key]
@@ -143,14 +154,20 @@ def queue(refs, canonical, research, titles, deleted, ledger):
     for lead in grouped.values():
         for host in lead["hosts"]:
             sites[host].add(lead["name"])
+    return Candidates(grouped, sites, stats)
+
+
+def queue(candidates, research, archive, deleted, ledger):
+    stats = candidates.counts.copy()
+    index = history.index(archive)
     result = {}
-    for key, lead in grouped.items():
-        lead["hosts"] = sorted(lead["hosts"])
+    for key, item in candidates.products.items():
+        lead = {**item, "hosts": sorted(item["hosts"])}
         hits = index.get(digest(key), [])
         matches = set()
         for host in lead["hosts"]:
             if host not in SHARED:
-                matches.update(sites.get(host, set()))
+                matches.update(candidates.sites.get(host, set()))
                 for known in (research["hosts"], research.get("cited", {})):
                     for domain in (
                         host,

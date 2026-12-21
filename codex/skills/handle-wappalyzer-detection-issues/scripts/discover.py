@@ -49,18 +49,22 @@ def finish(registry, research, records, comparisons, errors, weekly):
     if retired.get("sha") != sha:
         retired = {"sha": sha, "names": screen.historical_names(sha)}
         save(HOME / "retired.json", retired)
-    titles = history.refresh(load(HOME / "history.json", {}))
-    save(HOME / "history.json", titles)
+    candidates = screen.candidates(records, current)
+    archive = history.refresh(
+        load(HOME / "history.json", {}), candidates.topics(), registry["week"]
+    )
+    save(HOME / "history.json", archive)
     ledger = load(HOME / "ledger.json", {})
     leads, counts = screen.queue(
-        records, current, research, titles, set(retired["names"]), ledger
+        candidates, research, archive, set(retired["names"]), ledger
     )
     summary = {
         "day": inventory.today().isoformat(),
         "master": sha,
         "definitions": len(current),
         "research": research["counts"],
-        "archive": {k: len(v["items"]) for k, v in titles.items()},
+        "archive": {k: len(v["items"]) for k, v in archive.items()},
+        "comments": sum(sum(v["comments"].values()) for v in archive.values()),
         "week": registry["week"],
         "refreshed": weekly,
         "networks": registry["networks"],
