@@ -1,6 +1,6 @@
 ---
 name: handle-wappalyzer-detection-issues
-description: "Inspect, implement, publish, or batch-process GitHub issues about missing, broken, false-positive, or metadata-only Wappalyzer extension detections. Use for a specific issue URL or number, or when explicitly asked to action the detection backlog. Select the least-authorized mode: inspect only reads and classifies; implement makes, validates, commits, and directly pushes an extension change under the global delivery rule without mutating the issue; pr-only opens the requested PR without mutating the issue; publish-one handles an explicitly requested issue lifecycle including labels, comments and closure; backlog repeats publish-one oldest-first only when the user explicitly requests a batch. Delegate technology-definition research to add-wappalyzer-technology."
+description: "Discover public catalog leads or inspect, implement, publish, or batch-process GitHub issues about missing, broken, false-positive, or metadata-only Wappalyzer extension detections. Use for a specific issue URL or number, or when explicitly asked to action the detection backlog. Select the least-authorized mode: inspect only reads and classifies; implement makes, validates, commits, and directly pushes an extension change under the global delivery rule without mutating the issue; pr-only opens the requested PR without mutating the issue; publish-one handles an explicitly requested issue lifecycle including labels, comments and closure; backlog repeats publish-one oldest-first only when the user explicitly requests a batch. Discovery queues leads privately and files screened issues only with explicit authorization. Delegate technology-definition research to add-wappalyzer-technology."
 ---
 
 # Handle Wappalyzer Detection Issues
@@ -16,6 +16,7 @@ Choose the least-authorized mode supported by the user's request:
 | Mode | Trigger | Allowed effects |
 | --- | --- | --- |
 | `inspect` | Review, summarize, classify, or choose an issue | Read GitHub and local files only |
+| `discover` | Check public technology catalogs or backfill missing detection leads | Use [discovery.md](./references/discovery.md). Scan privately. Create issues only when authorized. |
 | `implement` | Fix or implement a specific issue | Edit and validate files in `extension/`, then commit and push task-owned changes directly upstream under the global delivery rule; do not open a PR or mutate the issue |
 | `pr-only` | Explicitly open a PR for an issue | Implement on an isolated branch, validate, push the branch and open the PR. No issue mutations. |
 | `publish-one` | Explicitly action or publish a specific issue | Apply the issue's resolution from the GitHub lifecycle. Open a PR for an accepted change. |
@@ -30,6 +31,8 @@ An issue URL alone authorizes `inspect`. Default to one issue unless the user ex
 - Load and follow `add-wappalyzer-technology` before researching or editing a definition. That skill owns eligibility, live-site evidence, fingerprints, metadata, icons, and detection validation.
 
 ## Workflow
+
+For `discover`, follow [discovery.md](./references/discovery.md) and stop after the requested scan or issue creation. Follow the intake steps below for existing issues.
 
 1. Resolve the issue repository from the URL or explicit user instruction. For backlog polling without another explicit repo, use `wappalyzer/wappalyzer`; do not substitute `AliasIO/wappalyzer`.
 2. Fetch the full issue body and every comment. Prefer authenticated `gh`; use the bundled helper when a normalized payload or token fallback is useful.

@@ -77,11 +77,10 @@ async function grant() {
     sign('RSA-SHA256', Buffer.from(data), secret.privateKey).toString(
       'base64url'
     )
-  const permissions = {
-    contents: 'write',
-    issues: 'write',
-    pull_requests: 'write',
-  }
+  const permissions =
+    action === 'issue'
+      ? { issues: 'write' }
+      : { contents: 'write', issues: 'write', pull_requests: 'write' }
   const result = await request(
     jwt,
     '/app/installations/191853406/access_tokens',
@@ -103,6 +102,15 @@ function signed(path) {
   const body = readFileSync(path, 'utf8').trimEnd()
   return body.endsWith('\n— Codex') ? body : body + '\n\n— Codex'
 }
+function issueInput() {
+  assert.equal(process.argv.length, 5)
+  assert(target.trim() && target === target.trim() && target.length <= 256)
+  assert(!/[\r\n]/.test(target))
+  const body = signed(value)
+  assert(body.replace(/— Codex$/, '').trim() && body.length <= 65536)
+  return { title: target, body }
+}
+const issue = action === 'issue' ? issueInput() : null
 const token = await grant()
 const api = (path, method, body) =>
   request(token, '/repos/' + repo + path, method, body)
@@ -145,6 +153,18 @@ try {
       await api('/pulls?per_page=1')
       console.log(bot, repo, 'issues, pull requests, contents: write')
     }
+  } else if (issue) {
+    const created = await api('/issues', 'POST', issue)
+    assert(Number.isSafeInteger(created.number) && created.number > 0)
+    const path = '/issues/' + created.number
+    const saved = await api(path)
+    for (const result of [created, saved]) {
+      assert(!result.pull_request && result.state === 'open')
+      assert.equal(result.user.login, bot)
+      assert.equal(result.html_url, 'https://github.com/' + repo + path)
+      assert(result.title === issue.title && result.body === issue.body)
+    }
+    console.log(saved.html_url)
   } else if (action === 'pr') {
     assert(target.startsWith('codex/'))
     const pr = await api('/pulls', 'POST', {
@@ -176,7 +196,9 @@ try {
       assert(!(await api(path)).pull_request)
       console.log((await api(path, 'PATCH', { state: 'closed' })).state)
     } else
-      throw Error('Expected check, commit, push, pr, comment, label or close')
+      throw Error(
+        'Expected check, commit, push, issue, pr, comment, label or close'
+      )
   }
 } finally {
   await request(token, '/installation/token', 'DELETE')

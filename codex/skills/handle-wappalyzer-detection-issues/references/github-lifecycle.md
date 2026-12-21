@@ -13,13 +13,15 @@ node "$bot" check
 node "$bot" commit "$subject"
 node "$bot" push "$branch"
 node "$bot" pr "$branch" "$subject" "$pr_body_file"
+# Only for an explicitly requested new issue
+node "$bot" issue "$title" "$issue_body_file"
 # Only for authorized issue handling
 node "$bot" comment "$number" "$comment_file"
 node "$bot" label "$number" "$label"
 node "$bot" close "$number"
 ```
 
-Use comment for PR conversations too. The helper appends the Codex signature when absent. Confirm the PR and comments show wappalyzer-contributions[bot] and the signature. For unsupported writes, stop and report the missing operation.
+Use comment for PR conversations too. The helper appends the Codex signature when absent. Confirm issues, PRs and comments show wappalyzer-contributions[bot] and the signature. The issue command requests only issue-write permission and verifies the open issue by reading it back. For catalog leads, use the guarded publisher in [discovery.md](./discovery.md) to run the final checks and invoke this command. For unsupported writes, stop and report the missing operation.
 
 ## Repository and branch
 

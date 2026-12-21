@@ -9,12 +9,14 @@ For one issue, read the full body and every comment before classifying it. Later
 For a backlog request:
 
 - Use `wappalyzer/wappalyzer` unless the user explicitly names another repository.
-- List open issues oldest-first.
+- List open issues oldest-first. When the job prioritizes customer reports, process them before bot-authored catalog leads and keep oldest-first order within each group.
 - Inspect them in that order, handling actionable detection reports and clear junk. Form titles alone do not determine the classification.
 - Default to handling one issue. Process multiple issues only when the user explicitly requests a batch or count.
 - Finish the full lifecycle for one issue before moving to the next.
 
 The strongest candidates identify a concrete product, vendor or sample URL, and a clear missing-detection, false-positive, or metadata problem. A polished submission is not evidence by itself; independently verify every material claim.
+
+A catalog lead has a `wappalyzer-catalog-v1-` marker and the contributions bot as author. Check both. A form submission can have the same author. Verify the cited evidence independently and follow the normal lifecycle. Omit customer notes on internal leads.
 
 ## GitHub access
 
