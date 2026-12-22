@@ -17,6 +17,6 @@ Trace the interaction through route, component and contract. For forms keep edit
 
 ## Verify the change
 
-Run relevant checks from the root. Use `npm run lint:ui` for ownership, `npm run typecheck` for type changes, and affected tests from `playwright.config.ts`. For example, `npm run test:workspace -- research.spec.ts` targets research flows. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to the configured Chrome for Testing path. Verify affected interactions at desktop and mobile widths, including overflow and console errors.
+Run relevant checks from the root. Use `npm run lint:ui` for ownership, `npm run typecheck` for type changes, and affected tests from `playwright.config.ts`. For example, `npm run test:workspace -- research.spec.ts` targets research flows. Before pushing, `npm run check` runs the checks the changed files need. Leave `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` unset for these, because the full Chrome makes the parallel groups time out. Verify affected interactions at desktop and mobile widths, including overflow and console errors.
 
 Use `npm run build` for Workspace and `npm run build:site` for the public app. Direct Nuxt generation can clear a running dev server's manifest. Follow Git delivery rules. Production rollout belongs to `wappalyzer-v5-operations` only when requested.
