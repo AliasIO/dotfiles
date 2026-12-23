@@ -19,9 +19,14 @@ node "$bot" issue "$title" "$issue_body_file"
 node "$bot" comment "$number" "$comment_file"
 node "$bot" label "$number" "$label"
 node "$bot" close "$number"
+
+# Only when merging this task's PRs is explicitly authorized. Use the SHA recorded at publication.
+node "$bot" merge "$pr_number" "$published_head_sha" --apply
 ```
 
 Use comment for PR conversations too. The helper appends the Codex signature when absent. Confirm issues, PRs and comments show wappalyzer-contributions[bot] and the signature. The issue command requests only issue-write permission and verifies the open issue by reading it back. For catalog leads, use the guarded publisher in [discovery.md](./discovery.md) to run the final checks and invoke this command. For unsupported writes, stop and report the missing operation.
+
+When the task explicitly authorizes automatic merges, record its PR number and validated, bot-published head SHA as soon as the PR opens. Complete the normal issue lifecycle, wait for the PR's Validate workflow and other checks, then merge through the helper. It uses `gh` for read-only check and review queries and the bot installation for the merge. Omit `--apply` for a read-only readiness check. GitHub receives the expected head SHA and enforces its branch rules. Record the confirmed merge SHA. Reconcile interrupted attempts against GitHub and carry blocked PRs forward with their recorded heads.
 
 ## Repository and branch
 

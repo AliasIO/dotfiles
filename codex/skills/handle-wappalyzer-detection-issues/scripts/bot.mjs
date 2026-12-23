@@ -111,6 +111,13 @@ function issueInput() {
   return { title: target, body }
 }
 const issue = action === 'issue' ? issueInput() : null
+if (action === 'merge') {
+  assert(/^[1-9]\d*$/.test(target) && /^[0-9a-f]{40}$/.test(value))
+  assert(
+    process.argv.length === 5 ||
+      (process.argv.length === 6 && file === '--apply')
+  )
+}
 const token = await grant()
 const api = (path, method, body) =>
   request(token, '/repos/' + repo + path, method, body)
@@ -175,6 +182,88 @@ try {
     })
     assert.equal(pr.user.login, bot)
     console.log(pr.html_url)
+  } else if (action === 'merge') {
+    const path = '/pulls/' + target
+    const pr = await api(path)
+    assert.equal(pr.user.login, bot, 'Unexpected PR author')
+    assert.equal(pr.head.repo?.full_name, repo, 'Unexpected head repository')
+    assert.equal(pr.base.repo.full_name, repo, 'Unexpected base repository')
+    assert.equal(
+      pr.base.ref,
+      (await api('')).default_branch,
+      'Unexpected base branch'
+    )
+    assert(
+      pr.head.ref.startsWith('codex/') &&
+        pr.body?.trimEnd().endsWith('\n— Codex')
+    )
+    assert.equal(pr.head.sha, value, 'Head differs from the recorded commit')
+    if (pr.merged) {
+      console.log(pr.html_url, 'already merged', pr.merge_commit_sha)
+    } else {
+      assert(
+        pr.state === 'open' &&
+          !pr.draft &&
+          pr.mergeable &&
+          pr.mergeable_state === 'clean',
+        'PR is not ready to merge: ' + pr.mergeable_state
+      )
+      const readPR = (command, fields) =>
+        JSON.parse(
+          execFileSync(
+            'gh',
+            ['pr', command, target, '--repo', repo, '--json', fields],
+            { encoding: 'utf8' }
+          )
+        )
+      const checks = readPR('checks', 'name,workflow,event,bucket,state')
+      assert(
+        checks.some(
+          (check) =>
+            check.workflow === 'Validate' &&
+            check.name === 'Validate' &&
+            check.event === 'pull_request' &&
+            check.state === 'SUCCESS'
+        ),
+        'PR validation has not passed'
+      )
+      assert(
+        checks.every(
+          (check) => check.bucket === 'pass' || check.bucket === 'skipping'
+        ),
+        'PR checks are pending or unsuccessful'
+      )
+      const review = readPR('view', 'headRefOid,reviewDecision,latestReviews')
+      assert.equal(
+        review.headRefOid,
+        value,
+        'PR head changed during validation'
+      )
+      assert(
+        !['CHANGES_REQUESTED', 'REVIEW_REQUIRED'].includes(
+          review.reviewDecision
+        ) &&
+          !review.latestReviews.some(
+            (item) => item.state === 'CHANGES_REQUESTED'
+          ),
+        'Review blocks merge'
+      )
+      if (file === '--apply') {
+        const result = await api(path + '/merge', 'PUT', {
+          sha: value,
+          merge_method: 'merge',
+        })
+        assert(result.merged && result.sha, 'GitHub did not confirm the merge')
+        const saved = await api(path)
+        assert(
+          saved.merged &&
+            saved.state === 'closed' &&
+            saved.merged_by?.login === bot
+        )
+        assert.equal(saved.merge_commit_sha, result.sha)
+        console.log(saved.html_url, 'merged', result.sha)
+      } else console.log(pr.html_url, 'ready to merge', value)
+    }
   } else {
     assert(/^[1-9]\d*$/.test(target))
     const path = '/issues/' + target
@@ -197,7 +286,7 @@ try {
       console.log((await api(path, 'PATCH', { state: 'closed' })).state)
     } else
       throw Error(
-        'Expected check, commit, push, issue, pr, comment, label or close'
+        'Expected check, commit, push, issue, pr, merge, comment, label or close'
       )
   }
 } finally {

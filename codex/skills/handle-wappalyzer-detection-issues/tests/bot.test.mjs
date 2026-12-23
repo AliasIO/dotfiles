@@ -110,3 +110,131 @@ test('rejects an unexpected repository', (t) =>
   exercise(t, {
     alter: { html_url: 'https://github.com/example/example/issues/42' },
   }))
+
+test('merges only a validated automation PR at the recorded head', async (t) => {
+  const head = '1'.repeat(40)
+  const sha = '2'.repeat(40)
+  const check = {
+    name: 'Validate',
+    workflow: 'Validate',
+    event: 'pull_request',
+    bucket: 'pass',
+    state: 'SUCCESS',
+  }
+  const ready = {
+    user: { login: actor },
+    head: { sha: head, repo: { full_name: repo }, ref: 'codex/example' },
+    base: { repo: { full_name: repo }, ref: 'master' },
+    body: 'Example\n\n— Codex',
+    state: 'open',
+    draft: false,
+    mergeable: true,
+    mergeable_state: 'clean',
+  }
+  for (const scenario of [
+    { name: 'preview' },
+    { name: 'apply', apply: true },
+    { name: 'already merged', pr: { merged: true, merge_commit_sha: sha } },
+    {
+      name: 'different author',
+      pr: { user: { login: 'other' } },
+      error: /author/,
+    },
+    { name: 'new head', expected: sha, error: /recorded commit/ },
+    { name: 'draft', pr: { draft: true }, error: /not ready/ },
+    {
+      name: 'blocked branch',
+      pr: { mergeable_state: 'blocked' },
+      error: /not ready/,
+    },
+    {
+      name: 'only push CI',
+      checks: [{ ...check, event: 'push' }],
+      error: /validation/,
+    },
+    {
+      name: 'failing additional check',
+      checks: [check, { bucket: 'fail' }],
+      error: /checks/,
+    },
+    {
+      name: 'requested changes',
+      reviews: [{ state: 'CHANGES_REQUESTED' }],
+      error: /Review/,
+    },
+    { name: 'head changed at merge', response: 409, error: /409/ },
+  ]) {
+    await t.test(scenario.name, async (t) => {
+      const argv = process.argv
+      t.after(() => {
+        process.argv = argv
+        t.mock.restoreAll()
+        syncBuiltinESMExports()
+      })
+      process.argv = [
+        'node',
+        'bot.mjs',
+        'merge',
+        '42',
+        scenario.expected ?? head,
+      ]
+      if (scenario.name !== 'preview') process.argv.push('--apply')
+      const pr = { ...ready, ...scenario.pr }
+      const writes = []
+      t.mock.method(childProcess, 'execFileSync', (cmd, args) => {
+        if (cmd === 'aws') return JSON.stringify({ repo, appId: '6175688' })
+        assert.equal(cmd, 'gh')
+        assert.equal(args[0], 'pr')
+        if (args[1] === 'checks')
+          return JSON.stringify(scenario.checks ?? [check])
+        assert.equal(args[1], 'view')
+        return JSON.stringify({
+          headRefOid: head,
+          reviewDecision: '',
+          latestReviews: scenario.reviews ?? [],
+        })
+      })
+      t.mock.method(crypto, 'sign', () => Buffer.from('test'))
+      t.mock.method(console, 'log', () => {})
+      t.mock.method(globalThis, 'fetch', async (address, options) => {
+        const path = new URL(address).pathname
+        if (path === '/app/installations/191853406/access_tokens')
+          return Response.json({
+            token: 'installation',
+            repositories: [{ full_name: repo, private: true }],
+            permissions: JSON.parse(options.body).permissions,
+          })
+        assert.equal(options.headers.Authorization, 'Bearer installation')
+        if (path === '/installation/token')
+          return new Response(null, { status: 204 })
+        if (path === '/repos/' + repo)
+          return Response.json({ default_branch: 'master' })
+        if (path === '/repos/' + repo + '/pulls/42') return Response.json(pr)
+        assert.equal(path, '/repos/' + repo + '/pulls/42/merge')
+        assert.equal(options.method, 'PUT')
+        writes.push(JSON.parse(options.body))
+        if (scenario.response)
+          return new Response(null, { status: scenario.response })
+        Object.assign(pr, {
+          merged: true,
+          state: 'closed',
+          merged_by: { login: actor },
+          merge_commit_sha: sha,
+        })
+        return Response.json({ merged: true, sha })
+      })
+      syncBuiltinESMExports()
+      const run = import(
+        '../scripts/bot.mjs?merge=' + encodeURIComponent(scenario.name)
+      )
+      if (scenario.error) await assert.rejects(run, scenario.error)
+      else await run
+      assert.deepEqual(
+        writes,
+        scenario.apply || scenario.response
+          ? [{ sha: head, merge_method: 'merge' }]
+          : []
+      )
+    })
+  }
+})
