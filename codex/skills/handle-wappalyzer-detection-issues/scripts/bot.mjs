@@ -138,7 +138,7 @@ if (release || publishRelease) {
   const manifest = JSON.parse(git('show', value + ':src/manifest.json'))
   assert.equal('v' + manifest.version, target)
 }
-const releaseNotes = publishRelease ? signed(file).trimStart() : null
+const releaseNotes = publishRelease ? readFileSync(file, 'utf8') : null
 const token = await grant()
 const api = (path, method, body) =>
   request(token, '/repos/' + repo + path, method, body)
