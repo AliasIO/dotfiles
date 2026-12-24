@@ -46,6 +46,8 @@ Release mode authorizes the Git commit, tag, and push only. It does not authoriz
 
 `bin/build.js` keeps `build/` limited to uploadable artifacts (and active release-preparation files), removing historic builds and intermediate binaries.
 
+For explicit local store uploads/submissions outside this skill, `bin/submit-stores.js` (`yarn submit`, `yarn submit:dry-run`, `yarn submit --upload-only`) supports Chrome Web Store, Firefox AMO (with `amo-source.zip`), Microsoft Edge Add-ons, and Safari/App Store Connect using `~/.codex/secrets/wappalyzer-extension-stores.json`.
+
 Keep the canonical manifest background block compatible with Chrome and Firefox.
 
 ## Changelog
