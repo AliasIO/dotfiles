@@ -21,7 +21,7 @@ Require clean tracked files and the expected branch/upstream. Fetch `origin mast
 2. Reject an existing tag.
 3. Update `src/manifest.json`.
 4. Run `yarn build:release`.
-5. Verify the Chromium/Firefox and Edge ZIPs.
+5. Verify the Chromium/Firefox, Edge, and AMO source ZIPs.
 6. Run `yarn build:safari` unless `--no-safari` was passed.
 7. Generate the changelog.
 8. Record the base commit, tracked-diff digest, and SHA-256 digest of every ZIP, changelog, and Safari project in `build/.release-preparation.json`.
@@ -39,9 +39,12 @@ Release mode authorizes the Git commit, tag, and push only. It does not authoriz
 ## Build Outputs
 
 - Chrome and Firefox: `build/webextension-v3.zip`
+- Firefox AMO source review: `build/amo-source.zip`
 - Microsoft Edge: `build/webextension-edge.zip`; its packaged manifest omits `background.scripts`
 - Changelog: `build/changelog-vX.Y.Z.md`
 - Safari Mac app project: `build/safari/`. To submit it, open it in Xcode, choose Product > Archive, then Distribute App > App Store Connect. Build numbers come from the version. Set `SAFARI_BUILD_REVISION` to upload the same version again.
+
+`bin/build.js` keeps `build/` limited to uploadable artifacts (and active release-preparation files), removing historic builds and intermediate binaries.
 
 Keep the canonical manifest background block compatible with Chrome and Firefox.
 

@@ -43,7 +43,7 @@ python3 "$HOME/Projects/dotfiles/codex/skills/release-wappalyzer-extension/scrip
 - Build Safari with every release, so its store version does not fall behind. Stop if `xcrun` is unavailable. `bin/build-safari.js` owns the App Store identifiers: never change them, including their case.
 - Publish the Git release before opening the Safari project in Xcode, which changes the hashed files.
 - Stop on unrecognized tracked changes or divergent Git history; never auto-stash.
-- Use `build/webextension-v3.zip` for Chrome/Firefox and `build/webextension-edge.zip` for Edge.
+- Use `build/webextension-v3.zip` for Chrome/Firefox, `build/amo-source.zip` for Firefox AMO source review, and `build/webextension-edge.zip` for Edge.
 - Keep Chrome Web Store, AMO, Edge Add-ons, and Safari store upload outside this skill.
 
 Report the mode, version, sync action, commands, artifact and changelog paths, Safari status, and whether commit/tag/push occurred.

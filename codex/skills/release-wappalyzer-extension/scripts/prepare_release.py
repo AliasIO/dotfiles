@@ -512,11 +512,12 @@ def load_preparation_record(repo: Path) -> dict | None:
         raise RuntimeError(f"Invalid preparation record at {path}: {error}") from error
 
 
-def preparation_artifacts(repo: Path, version: str) -> tuple[Path, Path, Path]:
+def preparation_artifacts(repo: Path, version: str) -> tuple[Path, Path, Path, Path]:
     build_dir = repo / "build"
     return (
         build_dir / "webextension-v3.zip",
         build_dir / "webextension-edge.zip",
+        build_dir / "amo-source.zip",
         build_dir / f"changelog-v{version}.md",
     )
 
@@ -549,15 +550,16 @@ def validate_preparation(
     if get_tracked_diff_digest(repo, commands_run) != record.get("diffSha256"):
         raise RuntimeError("Tracked changes no longer match the prepared release state.")
 
-    webextension_v3_path, webextension_edge_path, changelog_path = (
+    webextension_v3_path, webextension_edge_path, amo_source_path, changelog_path = (
         preparation_artifacts(repo, version)
     )
     ensure_artifacts_exist(
-        [webextension_v3_path, webextension_edge_path, changelog_path]
+        [webextension_v3_path, webextension_edge_path, amo_source_path, changelog_path]
     )
     artifact_paths = [
         webextension_v3_path,
         webextension_edge_path,
+        amo_source_path,
         changelog_path,
         *(Path(path) for path in record.get("safariOutputs") or []),
     ]
@@ -570,6 +572,7 @@ def validate_preparation(
         raise RuntimeError("Release artifacts no longer match the prepared release state.")
 
     return {
+        "amo_source_path": amo_source_path,
         "base_commit": record["baseCommit"],
         "changelog_lines": list(record.get("changelogLines") or []),
         "changelog_path": changelog_path,
@@ -611,10 +614,12 @@ def prepare_release(
     write_manifest(manifest_path, manifest)
     run(["yarn", "build:release"], repo, commands_run=commands_run)
 
-    webextension_v3_path, webextension_edge_path, changelog_path = (
+    webextension_v3_path, webextension_edge_path, amo_source_path, changelog_path = (
         preparation_artifacts(repo, version)
     )
-    ensure_artifacts_exist([webextension_v3_path, webextension_edge_path])
+    ensure_artifacts_exist(
+        [webextension_v3_path, webextension_edge_path, amo_source_path]
+    )
 
     safari_outputs: list[str] = []
     if safari_requested:
@@ -630,6 +635,7 @@ def prepare_release(
     artifact_paths = [
         webextension_v3_path,
         webextension_edge_path,
+        amo_source_path,
         changelog_path,
         *(Path(path) for path in safari_outputs),
     ]
@@ -645,6 +651,7 @@ def prepare_release(
     )
 
     return {
+        "amo_source_path": amo_source_path,
         "base_commit": base_commit,
         "changelog_lines": changelog_lines,
         "changelog_path": changelog_path,
@@ -763,6 +770,7 @@ def print_summary(
     print(f"Local manifest: {repo / 'src/manifest.json'}")
     print(f"Chrome/Firefox artifact: {preparation['webextension_v3_path']}")
     print(f"Edge artifact: {preparation['webextension_edge_path']}")
+    print(f"AMO source artifact: {preparation['amo_source_path']}")
     print(f"Changelog: {preparation['changelog_path']}")
     if release_commit:
         print(f"Commit: {release_commit}")
