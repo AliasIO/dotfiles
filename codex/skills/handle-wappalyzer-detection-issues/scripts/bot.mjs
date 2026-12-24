@@ -37,8 +37,11 @@ async function request(auth, path, method = 'GET', body) {
     },
     body: JSON.stringify(body),
   })
-  if (!response.ok)
-    throw Error(method + ' ' + path + ' failed: ' + response.status)
+  if (!response.ok) {
+    const error = Error(method + ' ' + path + ' failed: ' + response.status)
+    error.status = response.status
+    throw error
+  }
   return response.status === 204 ? null : response.json()
 }
 
@@ -78,7 +81,7 @@ async function grant() {
       'base64url'
     )
   const permissions =
-    action === 'push-release'
+    ['push-release', 'publish-release'].includes(action)
       ? { contents: 'write' }
       : action === 'issue'
         ? { issues: 'write' }
@@ -121,17 +124,21 @@ if (action === 'merge') {
   )
 }
 const release = action === 'push-release'
-if (release) {
-  assert.equal(process.argv.length, 5)
+const publishRelease = action === 'publish-release'
+if (release || publishRelease) {
+  assert.equal(process.argv.length, publishRelease ? 6 : 5)
   assert(/^v\d+\.\d+\.\d+$/.test(target))
   assert(/^[0-9a-f]{40}$/.test(value))
-  assert.equal(git('symbolic-ref', '--short', 'HEAD'), 'master')
-  assert.equal(git('rev-parse', 'HEAD'), value)
+  if (release) {
+    assert.equal(git('symbolic-ref', '--short', 'HEAD'), 'master')
+    assert.equal(git('rev-parse', 'HEAD'), value)
+  }
   assert.equal(git('rev-parse', 'refs/tags/' + target), value)
   assert.equal(git('show', '-s', '--format=%s', value), 'Build ' + target)
   const manifest = JSON.parse(git('show', value + ':src/manifest.json'))
   assert.equal('v' + manifest.version, target)
 }
+const releaseNotes = publishRelease ? signed(file).trimStart() : null
 const token = await grant()
 const api = (path, method, body) =>
   request(token, '/repos/' + repo + path, method, body)
@@ -179,6 +186,32 @@ try {
       await api('/pulls?per_page=1')
       console.log(bot, repo, 'issues, pull requests, contents: write')
     }
+  } else if (publishRelease) {
+    const ref = await api('/git/ref/tags/' + target)
+    assert.equal(ref.object.type, 'commit')
+    assert.equal(ref.object.sha, value)
+
+    const path = '/releases/tags/' + target
+    const existing = await api(path).catch((error) => {
+      if (error.status !== 404) throw error
+      return null
+    })
+    if (!existing) {
+      await api('/releases', 'POST', {
+        tag_name: target,
+        name: target,
+        body: releaseNotes,
+        draft: false,
+        prerelease: false,
+      })
+    }
+    const saved = existing ?? (await api(path))
+    assert.equal(saved.tag_name, target)
+    assert.equal(saved.draft, false)
+    assert.equal(saved.prerelease, false)
+    assert.equal(saved.body, releaseNotes, 'Existing release notes differ')
+    assert.equal(saved.html_url, 'https://github.com/' + repo + '/releases/tag/' + target)
+    console.log(saved.html_url)
   } else if (issue) {
     const created = await api('/issues', 'POST', issue)
     assert(Number.isSafeInteger(created.number) && created.number > 0)
@@ -305,7 +338,7 @@ try {
       console.log((await api(path, 'PATCH', { state: 'closed' })).state)
     } else
       throw Error(
-        'Expected check, commit, push, push-release, issue, pr, merge, comment, label or close'
+        'Expected check, commit, push, push-release, publish-release, issue, pr, merge, comment, label or close'
       )
   }
 } finally {

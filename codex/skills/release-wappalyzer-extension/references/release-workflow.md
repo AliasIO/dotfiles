@@ -32,9 +32,9 @@ Never commit, tag, or push in Prepare mode. Leave the validated local state for 
 
 Use only after an explicit release request. Consume a prepared state only when its base commit, manifest version, tracked diff, requested version, Safari choice, artifact set, and artifact digests still match. Otherwise require a clean tree and prepare first.
 
-Refresh remote refs before publication. Stop if `origin/master` advanced or diverged. Use the contributions bot helper to create `Build vX.Y.Z`, then tag the commit locally as `vX.Y.Z`. The bot helper atomically pushes `master` and the tag with its repository-scoped token. Verify both remote refs before clearing the preparation record. Stage tracked changes only; never sweep unrelated untracked files into the release commit.
+Refresh remote refs before publication. Stop if `origin/master` advanced or diverged. Use the contributions bot helper to create `Build vX.Y.Z`, then tag the commit locally as `vX.Y.Z`. The bot helper atomically pushes `master` and the tag with its repository-scoped token. Verify both remote refs before clearing the preparation record. Then use the contributions bot to create a GitHub Release with the generated changelog as its notes. Stage tracked changes only; never sweep unrelated untracked files into the release commit.
 
-Release mode authorizes the Git commit, tag, and push only. It does not authorize browser-store uploads.
+Release mode covers the Git commit, tag, push, and GitHub Release. Browser-store submissions are separate. If GitHub Release creation fails after the tag is published, rerun `release --version X.Y.Z` with the generated changelog still in `build/`. The retry verifies the existing tag and accepts an existing Release only when its published notes match.
 
 ## Build Outputs
 

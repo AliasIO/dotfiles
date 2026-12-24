@@ -73,7 +73,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "mode",
         choices=("inspect", "prepare", "release"),
-        help="Required safety mode. Only release may commit, tag, or push.",
+        help="Required safety mode. Only release may commit, tag, push, or publish release notes.",
     )
     parser.add_argument(
         "--repo",
@@ -728,6 +728,42 @@ def get_or_create_preparation(
     )
 
 
+def publish_github_release(
+    repo: Path, version: str, commit: str, changelog: Path, commands_run: list[str]
+) -> None:
+    if not changelog.is_file():
+        raise RuntimeError(f"Generated changelog is missing: {changelog}")
+    try:
+        run(
+            ["node", str(BOT_HELPER), "publish-release", f"v{version}", commit, str(changelog)],
+            repo,
+            commands_run=commands_run,
+        )
+    except RuntimeError as error:
+        raise RuntimeError(
+            f"{error}\nThe Git tag is published. Retry GitHub Release creation with "
+            f"release --version {version}."
+        ) from error
+
+
+def resume_published_release(repo: Path, version: str, commands_run: list[str]) -> bool:
+    tag_ref = f"refs/tags/v{version}"
+    remote_tag = run(
+        ["git", "ls-remote", "origin", tag_ref],
+        repo,
+        capture=True,
+        commands_run=commands_run,
+    )
+    if not remote_tag:
+        return False
+
+    commit, _ = remote_tag.split("\t")
+    run(["git", "fetch", "origin", "tag", f"v{version}"], repo, commands_run=commands_run)
+    changelog = repo / "build" / f"changelog-v{version}.md"
+    publish_github_release(repo, version, commit, changelog, commands_run)
+    return True
+
+
 def publish_release(repo: Path, preparation: dict, commands_run: list[str]) -> str:
     version = preparation["version"]
     refresh_origin_for_release(repo, commands_run)
@@ -755,6 +791,9 @@ def publish_release(repo: Path, preparation: dict, commands_run: list[str]) -> s
     ):
         raise RuntimeError("Remote master and tag did not verify at the release commit.")
     preparation["preparation_path"].unlink(missing_ok=True)
+    publish_github_release(
+        repo, version, release_commit, preparation["changelog_path"], commands_run
+    )
     return release_commit
 
 
@@ -831,6 +870,11 @@ def main() -> int:
                 preparation=preparation,
                 commands_run=commands_run,
             )
+            return 0
+
+        if args.version and resume_published_release(
+            repo, normalize_version(args.version), commands_run
+        ):
             return 0
 
         preparation = get_or_create_preparation(

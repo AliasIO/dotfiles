@@ -1,6 +1,6 @@
 ---
 name: release-wappalyzer-extension
-description: Inspect release readiness, prepare local browser-extension artifacts, or explicitly release the Wappalyzer extension from the local extension repository. Use for version and Git-state inspection, local release builds and changelogs that must not commit or push, or an explicit release that may create a Build commit, tag, and atomic push. Browser-store upload is always excluded.
+description: Inspect release readiness, prepare local browser-extension artifacts, or explicitly release the Wappalyzer extension from the local extension repository. Use for version and Git-state inspection, local release builds and changelogs that must not commit or push, or an explicit release that may create a Build commit, tag, atomic push, and GitHub Release with generated notes. Browser-store upload is always excluded.
 ---
 
 # Release Wappalyzer Extension
@@ -29,11 +29,13 @@ Add `--version x.y.z` only for an explicit version and leave the rest at its def
 
 ## Release
 
-Use only when the user explicitly requests release/publication of the Git release. The helper validates or creates a prepared state, creates `Build vX.Y.Z`, tags `vX.Y.Z`, and atomically pushes `master` and the tag. It never uploads to a browser store.
+Use only when the user explicitly requests release publication. The helper validates or creates a prepared state, creates `Build vX.Y.Z`, tags `vX.Y.Z`, and atomically pushes `master` and the tag through the contributions bot. It verifies the remote refs and publishes a GitHub Release with the generated changelog. It never uploads to a browser store.
 
 ```bash
 python3 "$HOME/Projects/dotfiles/codex/skills/release-wappalyzer-extension/scripts/prepare_release.py" release
 ```
+
+If the tag is already published, run `release --version X.Y.Z` to create or verify its GitHub Release using the existing changelog. The retry skips the build, commit, and tag push.
 
 ## Invariants
 
@@ -46,4 +48,4 @@ python3 "$HOME/Projects/dotfiles/codex/skills/release-wappalyzer-extension/scrip
 - Use `build/webextension-v3.zip` for Chrome/Firefox, `build/amo-source.zip` for Firefox AMO source review, and `build/webextension-edge.zip` for Edge.
 - Keep Chrome Web Store, AMO, Edge Add-ons, and Safari store upload outside this skill.
 
-Report the mode, version, sync action, commands, artifact and changelog paths, Safari status, and whether commit/tag/push occurred.
+Report the mode, version, sync action, commands, artifact and changelog paths, Safari status, and whether commit/tag/push occurred and the GitHub Release URL.
