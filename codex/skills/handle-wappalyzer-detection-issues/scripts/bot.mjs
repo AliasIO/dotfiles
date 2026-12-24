@@ -78,9 +78,11 @@ async function grant() {
       'base64url'
     )
   const permissions =
-    action === 'issue'
-      ? { issues: 'write' }
-      : { contents: 'write', issues: 'write', pull_requests: 'write' }
+    action === 'push-release'
+      ? { contents: 'write' }
+      : action === 'issue'
+        ? { issues: 'write' }
+        : { contents: 'write', issues: 'write', pull_requests: 'write' }
   const result = await request(
     jwt,
     '/app/installations/191853406/access_tokens',
@@ -118,15 +120,30 @@ if (action === 'merge') {
       (process.argv.length === 6 && file === '--apply')
   )
 }
+const release = action === 'push-release'
+if (release) {
+  assert.equal(process.argv.length, 5)
+  assert(/^v\d+\.\d+\.\d+$/.test(target))
+  assert(/^[0-9a-f]{40}$/.test(value))
+  assert.equal(git('symbolic-ref', '--short', 'HEAD'), 'master')
+  assert.equal(git('rev-parse', 'HEAD'), value)
+  assert.equal(git('rev-parse', 'refs/tags/' + target), value)
+  assert.equal(git('show', '-s', '--format=%s', value), 'Build ' + target)
+  const manifest = JSON.parse(git('show', value + ':src/manifest.json'))
+  assert.equal('v' + manifest.version, target)
+}
 const token = await grant()
 const api = (path, method, body) =>
   request(token, '/repos/' + repo + path, method, body)
 try {
-  if (action === 'check' || action === 'push') {
-    const branch = action === 'check' ? 'codex/auth-check' : target
+  if (action === 'check' || action === 'push' || release) {
+    const branch = release ? 'master' : action === 'check' ? 'codex/auth-check' : target
     assert(branch === 'master' || /^codex\/[a-zA-Z0-9._/-]+$/.test(branch))
-    if (action === 'push')
-      assert.equal(git('log', '-1', '--format=%ae %ce'), email + ' ' + email)
+    if (action !== 'check')
+      assert.equal(
+        git('show', '-s', '--format=%ae %ce', release ? value : 'HEAD'),
+        email + ' ' + email
+      )
     const url = 'https://github.com/' + repo + '.git'
     assert.equal(git('ls-remote', '--get-url', url), url)
     execFileSync(
@@ -142,8 +159,10 @@ try {
         'http.followRedirects=false',
         'push',
         ...(action === 'check' ? ['--dry-run'] : []),
+        ...(release ? ['--atomic'] : []),
         url,
-        'HEAD:refs/heads/' + branch,
+        (release ? value : 'HEAD') + ':refs/heads/' + branch,
+        ...(release ? [value + ':refs/tags/' + target] : []),
       ],
       {
         stdio: 'inherit',
@@ -286,7 +305,7 @@ try {
       console.log((await api(path, 'PATCH', { state: 'closed' })).state)
     } else
       throw Error(
-        'Expected check, commit, push, issue, pr, merge, comment, label or close'
+        'Expected check, commit, push, push-release, issue, pr, merge, comment, label or close'
       )
   }
 } finally {

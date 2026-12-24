@@ -14,6 +14,10 @@ from pathlib import Path
 
 
 DEFAULT_REPO = Path.home() / "Projects" / "wappalyzer" / "extension"
+BOT_HELPER = (
+    Path(__file__).resolve().parents[2]
+    / "handle-wappalyzer-detection-issues/scripts/bot.mjs"
+)
 PREPARATION_FILE_NAME = ".release-preparation.json"
 SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 DETECTION_SUBJECT_RE = re.compile(r"^(add|update|fix)\b", re.IGNORECASE)
@@ -252,26 +256,12 @@ def ensure_tag_available(repo: Path, version: str, commands_run: list[str]) -> N
 
 
 def commit_release(repo: Path, version: str, commands_run: list[str]) -> str:
-    tracked_status = run(
-        ["git", "status", "--short", "--untracked-files=no"],
+    run(["git", "add", "-u"], repo, commands_run=commands_run)
+    run(
+        ["node", str(BOT_HELPER), "commit", f"Build v{version}"],
         repo,
-        capture=True,
         commands_run=commands_run,
     )
-
-    if tracked_status:
-        run(["git", "add", "-u"], repo, commands_run=commands_run)
-        run(
-            ["git", "commit", "-m", f"Build v{version}"],
-            repo,
-            commands_run=commands_run,
-        )
-    else:
-        run(
-            ["git", "commit", "--allow-empty", "-m", f"Build v{version}"],
-            repo,
-            commands_run=commands_run,
-        )
 
     return run(
         ["git", "rev-parse", "HEAD"],
@@ -745,10 +735,25 @@ def publish_release(repo: Path, preparation: dict, commands_run: list[str]) -> s
     release_commit = commit_release(repo, version, commands_run)
     run(["git", "tag", f"v{version}"], repo, commands_run=commands_run)
     run(
-        ["git", "push", "--atomic", "origin", "master", f"refs/tags/v{version}"],
+        ["node", str(BOT_HELPER), "push-release", f"v{version}", release_commit],
         repo,
         commands_run=commands_run,
     )
+    tag_ref = f"refs/tags/v{version}"
+    remote_refs = run(
+        ["git", "ls-remote", "origin", "refs/heads/master", tag_ref],
+        repo,
+        capture=True,
+        commands_run=commands_run,
+    )
+    published = {
+        ref: commit for commit, ref in (line.split("\t") for line in remote_refs.splitlines())
+    }
+    if (
+        published.get(tag_ref) != release_commit
+        or published.get("refs/heads/master") != release_commit
+    ):
+        raise RuntimeError("Remote master and tag did not verify at the release commit.")
     preparation["preparation_path"].unlink(missing_ok=True)
     return release_commit
 
